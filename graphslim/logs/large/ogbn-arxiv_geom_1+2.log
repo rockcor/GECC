@@ -1,0 +1,144 @@
+{'T': 1200,
+ 'activation': 'relu',
+ 'agg_alpha': 0.5,
+ 'agg_beta': 0.5,
+ 'agg_gamma': 0.0,
+ 'aggpreprocess': False,
+ 'alpha': 0.1,
+ 'attack': None,
+ 'batch_adj': 1,
+ 'beta': 0,
+ 'checkpoints': [-1, 39, 79, 119, 159, 199, 239, 279, 319, 359, 399],
+ 'clustering_method': 'kmeans',
+ 'coarsen_strategy': 'greedy',
+ 'condense_model': 'GCN',
+ 'coreset_epochs': 1000,
+ 'dataset': 'ogbn-arxiv',
+ 'device': 'cuda:0',
+ 'dis_metric': 'ours',
+ 'dm': False,
+ 'dropout': 0.5,
+ 'eigen_k': 60,
+ 'epochs': 400,
+ 'eval_epochs': 300,
+ 'eval_interval': 40,
+ 'eval_loss': 'CE',
+ 'eval_model': 'GCN',
+ 'eval_wd': 0.0005,
+ 'eval_whole': False,
+ 'evolve': False,
+ 'evolve_time': 5,
+ 'expert_epochs': 1900,
+ 'feat_alpha': 10,
+ 'final_eval_model': 'GCN',
+ 'fuzziness': 1.0,
+ 'gamma': 0.5,
+ 'gm': False,
+ 'gpu_id': 0,
+ 'hidden': 256,
+ 'init': 'random',
+ 'inner_loop': 0,
+ 'label_kld': False,
+ 'lam': 0.85,
+ 'load_path': '../../data',
+ 'logger': <Logger graphslim.config (INFO)>,
+ 'lr': 0.01,
+ 'lr_adj': 0.0001,
+ 'lr_coreset': 0.01,
+ 'lr_eigenvec': 0.01,
+ 'lr_feat': 0.03,
+ 'lr_student': 0.1,
+ 'lr_teacher': 1,
+ 'lr_y': 0.001,
+ 'max_start_epoch': 350,
+ 'max_start_epoch_s': 200,
+ 'method': 'geom',
+ 'metric': <function accuracy at 0x148b271578b0>,
+ 'min_start_epoch': 0,
+ 'mom_teacher': 0,
+ 'mx_size': 100,
+ 'nlayers': 2,
+ 'no_buff': False,
+ 'ntrans': 1,
+ 'num_experts': 200,
+ 'optim': 'SGD',
+ 'optim_lr': 1,
+ 'outer_loop': 10,
+ 'pre_norm': True,
+ 'ptb_r': 0.25,
+ 'ratio': 0.8,
+ 'reduction_rate': 0.01,
+ 'run_eval': 10,
+ 'run_inter_eval': 10,
+ 'run_reduction': 3,
+ 'save_path': '../checkpoints',
+ 'scheduler': 'root',
+ 'seed': 1,
+ 'setting': 'trans',
+ 'si': '1+2',
+ 'smoothness_alpha': 0.1,
+ 'soft_label': 1,
+ 'softclass': False,
+ 'split': 'fixed',
+ 'syn_steps': 2100,
+ 'teacher_epochs': 2400,
+ 'threshold': 0.0,
+ 'tmp': 1.0,
+ 'ts': 4,
+ 'verbose': False,
+ 'wd_teacher': 0,
+ 'weight_decay': 0.0,
+ 'with_bn': False,
+ 'with_structure': 1}
+Loading data from splits: ../checkpoints/evolve/ogbn-arxiv/split_1, ../checkpoints/evolve/ogbn-arxiv/split_2
+train nodes num: 90941
+val nodes num: 29799
+test nodes num: 48603
+total nodes num: 169343
+train_nodes num in split: 36382
+val_nodes num in split: 29799
+test_nodes num in split: 48603
+[Time] get_data: 4.55 s
+target reduced size:363
+actual reduced size:363
+adj_syn: (363, 363) feat_syn: torch.Size([363, 128])
+=================Begin buffer===============
+  0%|          | 0/20 [00:00<?, ?it/s]  5%|▌         | 1/20 [00:44<14:04, 44.43s/it] 10%|█         | 2/20 [01:27<13:10, 43.92s/it] 15%|█▌        | 3/20 [02:11<12:23, 43.75s/it] 20%|██        | 4/20 [02:55<11:38, 43.67s/it] 25%|██▌       | 5/20 [03:38<10:54, 43.62s/it] 30%|███       | 6/20 [04:22<10:10, 43.60s/it] 35%|███▌      | 7/20 [05:05<09:26, 43.58s/it] 40%|████      | 8/20 [05:49<08:43, 43.61s/it] 45%|████▌     | 9/20 [06:32<07:59, 43.59s/it] 50%|█████     | 10/20 [07:17<07:17, 43.77s/it] 55%|█████▌    | 11/20 [08:00<06:33, 43.70s/it] 60%|██████    | 12/20 [08:44<05:49, 43.65s/it] 65%|██████▌   | 13/20 [09:27<05:05, 43.61s/it] 70%|███████   | 14/20 [10:11<04:21, 43.59s/it] 75%|███████▌  | 15/20 [10:54<03:37, 43.57s/it] 80%|████████  | 16/20 [11:38<02:54, 43.56s/it] 85%|████████▌ | 17/20 [12:21<02:10, 43.55s/it] 90%|█████████ | 18/20 [13:05<01:27, 43.55s/it] 95%|█████████▌| 19/20 [13:48<00:43, 43.55s/it]100%|██████████| 20/20 [14:33<00:00, 43.76s/it]100%|██████████| 20/20 [14:33<00:00, 43.66s/it]
+Saved ../checkpoints/reduced_graph/random/si1+2/adj_ogbn-arxiv_0.01_1.pt
+Saving ../geom_buffer/ogbn-arxiv_None_0.25_1+2/replay_buffer_2.pt
+Saving ../geom_buffer/ogbn-arxiv_None_0.25_1+2/replay_buffer_3.pt
+=================Finish buffer===============
+selected nodes: 363
+induced edges: 20
+Function Time: 0.008045895956456661 s
+Original graph:29.30 Mb  Condensed graph:0.68 Mb
+  0%|          | 0/400 [00:00<?, ?it/s]  0%|          | 1/400 [00:04<31:17,  4.70s/it]  0%|          | 2/400 [00:09<30:57,  4.67s/it]  1%|          | 3/400 [00:13<30:41,  4.64s/it]  1%|          | 4/400 [00:18<30:27,  4.61s/it]  1%|▏         | 5/400 [00:23<30:21,  4.61s/it]  2%|▏         | 6/400 [00:27<30:20,  4.62s/it]  2%|▏         | 7/400 [00:32<30:23,  4.64s/it]  2%|▏         | 8/400 [00:37<30:21,  4.65s/it]  2%|▏         | 9/400 [00:41<30:37,  4.70s/it]  2%|▎         | 10/400 [00:49<35:49,  5.51s/it]  3%|▎         | 11/400 [00:53<34:04,  5.26s/it]  3%|▎         | 12/400 [00:58<32:54,  5.09s/it]  3%|▎         | 13/400 [01:03<32:05,  4.97s/it]  4%|▎         | 14/400 [01:08<31:31,  4.90s/it]  4%|▍         | 15/400 [01:12<31:07,  4.85s/it]  4%|▍         | 16/400 [01:17<30:45,  4.80s/it]  4%|▍         | 17/400 [01:22<30:32,  4.79s/it]  4%|▍         | 18/400 [01:26<30:13,  4.75s/it]  5%|▍         | 19/400 [01:31<29:59,  4.72s/it]  5%|▌         | 20/400 [01:38<35:01,  5.53s/it]  5%|▌         | 21/400 [01:43<33:19,  5.28s/it]  6%|▌         | 22/400 [01:48<32:04,  5.09s/it]  6%|▌         | 23/400 [01:53<31:18,  4.98s/it]  6%|▌         | 24/400 [01:57<30:43,  4.90s/it]  6%|▋         | 25/400 [02:02<30:15,  4.84s/it]  6%|▋         | 26/400 [02:07<29:57,  4.81s/it]  7%|▋         | 27/400 [02:12<29:53,  4.81s/it]  7%|▋         | 27/400 [02:16<31:27,  5.06s/it]
+[Time] reduce: 1013.67 s
+Peak CPU Memory: 3841.28 MB
+Peak GPU Memory: 3988.98 MB
+find no feat, use original feature matrix instead
+find no label, use original label matrix instead
+find no adj, use identity matrix instead
+Traceback (most recent call last):
+  File "/mnt/gs21/scratch/yangji73/gsb/Clustering-GC/graphslim/dataset/utils.py", line 204, in load_reduced
+    adj_syn = torch.load(
+  File "/mnt/scratch/yangji73/anaconda3/envs/pygc/lib/python3.9/site-packages/torch/serialization.py", line 771, in load
+    with _open_file_like(f, 'rb') as opened_file:
+  File "/mnt/scratch/yangji73/anaconda3/envs/pygc/lib/python3.9/site-packages/torch/serialization.py", line 270, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "/mnt/scratch/yangji73/anaconda3/envs/pygc/lib/python3.9/site-packages/torch/serialization.py", line 251, in __init__
+    super(_open_file, self).__init__(open(name, mode))
+FileNotFoundError: [Errno 2] No such file or directory: '../checkpoints/reduced_graph/geom/si1+2/adj_ogbn-arxiv_0.01_1.pt'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/mnt/gs21/scratch/yangji73/gsb/Clustering-GC/graphslim/train_split.py", line 131, in <module>
+    res_mean, res_std = evaluator.evaluate(
+  File "/mnt/gs21/scratch/yangji73/gsb/Clustering-GC/graphslim/evaluation/eval_agent.py", line 332, in evaluate
+    data.feat_syn, data.adj_syn, data.labels_syn = get_syn_data(
+  File "/mnt/gs21/scratch/yangji73/gsb/Clustering-GC/graphslim/dataset/utils.py", line 240, in get_syn_data
+    adj_syn, feat_syn, labels_syn = load_reduced(args, data)
+  File "/mnt/gs21/scratch/yangji73/gsb/Clustering-GC/graphslim/dataset/utils.py", line 211, in load_reduced
+    adj_syn = torch.eye(feat_syn.size(0), device=args.device)
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 106.83 GiB (GPU 0; 79.25 GiB total capacity; 1.39 MiB already allocated; 78.01 GiB free; 10.00 MiB reserved in total by PyTorch) If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.  See documentation for Memory Management and PYTORCH_CUDA_ALLOC_CONF

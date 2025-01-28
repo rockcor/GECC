@@ -1,0 +1,7 @@
+*.out
+checkpoints/
+__pycache__
+slurmlog/
+geom_buffer/
+sfgc_buffer/
+

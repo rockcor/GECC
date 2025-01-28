@@ -1,0 +1,102 @@
+{'activation': 'relu',
+ 'agg_alpha': 0.5,
+ 'agg_beta': 0.5,
+ 'agg_gamma': 0.0,
+ 'aggpreprocess': False,
+ 'alpha': 0.1,
+ 'attack': None,
+ 'batch_adj': 1,
+ 'checkpoints': [-1, 99, 199, 299, 399, 499, 599, 699, 799, 899, 999],
+ 'clustering_method': 'kmeans',
+ 'coarsen_strategy': 'greedy',
+ 'condense_model': 'GCN',
+ 'dataset': 'flickr',
+ 'device': 'cuda:0',
+ 'dis_metric': 'ours',
+ 'dm': False,
+ 'dropout': 0.5,
+ 'eigen_k': 60,
+ 'epochs': 1000,
+ 'eval_epochs': 300,
+ 'eval_interval': 100,
+ 'eval_loss': 'CE',
+ 'eval_model': 'GCN',
+ 'eval_wd': 0.01,
+ 'eval_whole': False,
+ 'evolve': False,
+ 'evolve_time': 5,
+ 'feat_alpha': 10,
+ 'final_eval_model': 'GCN',
+ 'fuzziness': 1.0,
+ 'gamma': 0.5,
+ 'gm': False,
+ 'gpu_id': 0,
+ 'hidden': 256,
+ 'init': 'random',
+ 'inner_loop': 0,
+ 'label_kld': False,
+ 'load_path': '../../data',
+ 'logger': <Logger graphslim.config (INFO)>,
+ 'lr': 0.01,
+ 'lr_adj': 0.0001,
+ 'lr_eigenvec': 0.01,
+ 'lr_feat': 0.0001,
+ 'lr_y': 0.0,
+ 'method': 'random',
+ 'metric': <function accuracy at 0x14be6c04b820>,
+ 'mx_size': 100,
+ 'nlayers': 2,
+ 'no_buff': False,
+ 'ntrans': 1,
+ 'optim': 'Adam',
+ 'outer_loop': 10,
+ 'pre_norm': True,
+ 'ptb_r': 0.25,
+ 'ratio': 0.8,
+ 'reduction_rate': 0.01,
+ 'run_eval': 10,
+ 'run_inter_eval': 10,
+ 'run_reduction': 3,
+ 'save_path': '../checkpoints',
+ 'seed': 1,
+ 'setting': 'ind',
+ 'si': '1+2+3+4',
+ 'smoothness_alpha': 0.1,
+ 'soft_label': 0,
+ 'softclass': False,
+ 'split': 'fixed',
+ 'threshold': 0.0,
+ 'tmp': 1.0,
+ 'ts': 4,
+ 'verbose': False,
+ 'weight_decay': 0.0,
+ 'with_bn': False,
+ 'with_structure': 1}
+Saved ../checkpoints/reduced_graph/random/si1+2+3+4/adj_flickr_0.01_1.pt
+No config file found or error in json format, please use method_config(args)
+Loading data from splits: ../checkpoints/evolve/flickr/split_1, ../checkpoints/evolve/flickr/split_2, ../checkpoints/evolve/flickr/split_3, ../checkpoints/evolve/flickr/split_4
+train nodes num: 44625
+val nodes num: 22312
+test nodes num: 22313
+total nodes num: 89250
+Merged inductive subgraphs into a single graph with 80325 nodes.
+[Time] get_data: 4.37 s
+[Time] reduce: 0.05 s
+Peak CPU Memory: 1579.53 MB
+Peak GPU Memory: 0.00 MB
+Evaluating reduced data using GCN
+  0%|          | 0/10 [00:00<?, ?it/s]  0%|          | 0/10 [00:00<?, ?it/s]
+Traceback (most recent call last):
+  File "/mnt/gs21/scratch/yangji73/gsb/Clustering-GC/graphslim/train_split.py", line 131, in <module>
+    res_mean, res_std = evaluator.evaluate(
+  File "/mnt/gs21/scratch/yangji73/gsb/Clustering-GC/graphslim/evaluation/eval_agent.py", line 347, in evaluate
+    best_val_acc, best_acc = self.test(
+  File "/mnt/gs21/scratch/yangji73/gsb/Clustering-GC/graphslim/evaluation/eval_agent.py", line 248, in test
+    best_acc_val = model.fit_with_val(
+  File "/mnt/gs21/scratch/yangji73/gsb/Clustering-GC/graphslim/models/base.py", line 188, in fit_with_val
+    loss_train.backward()
+  File "/mnt/scratch/yangji73/anaconda3/envs/pygc/lib/python3.9/site-packages/torch/_tensor.py", line 488, in backward
+    torch.autograd.backward(
+  File "/mnt/scratch/yangji73/anaconda3/envs/pygc/lib/python3.9/site-packages/torch/autograd/__init__.py", line 197, in backward
+    Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+RuntimeError: Function torch::autograd::CppNode<SPMMSum> returned an invalid gradient at index 6 - got [357, 256] but expected shape compatible with [354, 256]

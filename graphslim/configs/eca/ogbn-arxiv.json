@@ -1,0 +1,6 @@
+{
+  "agg_alpha": 1.0,
+  "agg_beta": 0.2,
+  "agg_gamma": 0.6,
+  "eval_wd": 0
+}

@@ -1,0 +1,108 @@
+{'activation': 'relu',
+ 'agg_alpha': 0.5,
+ 'agg_beta': 0.5,
+ 'agg_gamma': 0.0,
+ 'aggpreprocess': False,
+ 'alpha': 0.1,
+ 'attack': None,
+ 'batch_adj': 1,
+ 'checkpoints': [-1, 99, 199, 299, 399, 499, 599, 699, 799, 899, 999],
+ 'clustering_method': 'kmeans',
+ 'coarsen_strategy': 'greedy',
+ 'condense_model': 'GCN',
+ 'dataset': 'flickr',
+ 'device': 'cuda:0',
+ 'dis_metric': 'ours',
+ 'dm': False,
+ 'dropout': 0.5,
+ 'eigen_k': 60,
+ 'epochs': 1000,
+ 'eval_epochs': 300,
+ 'eval_interval': 100,
+ 'eval_loss': 'CE',
+ 'eval_model': 'GCN',
+ 'eval_wd': 0.01,
+ 'eval_whole': False,
+ 'evolve': False,
+ 'evolve_time': 5,
+ 'expert_epochs': 900,
+ 'feat_alpha': 10,
+ 'final_eval_model': 'GCN',
+ 'fuzziness': 1.0,
+ 'gamma': 0.5,
+ 'gm': False,
+ 'gpu_id': 0,
+ 'hidden': 256,
+ 'init': 'random',
+ 'inner_loop': 0,
+ 'label_kld': False,
+ 'load_path': '../../data',
+ 'logger': <Logger graphslim.config (INFO)>,
+ 'lr': 0.01,
+ 'lr_adj': 0.0001,
+ 'lr_eigenvec': 0.01,
+ 'lr_feat': 0.01,
+ 'lr_student': 0.2,
+ 'lr_teacher': 0.001,
+ 'lr_y': 0.0,
+ 'method': 'sfgc',
+ 'metric': <function accuracy at 0x150b7f897940>,
+ 'mx_size': 100,
+ 'nlayers': 2,
+ 'no_buff': False,
+ 'ntrans': 1,
+ 'optim': 'Adam',
+ 'outer_loop': 10,
+ 'pre_norm': True,
+ 'ptb_r': 0.25,
+ 'ratio': 0.8,
+ 'reduction_rate': 0.01,
+ 'run_eval': 10,
+ 'run_inter_eval': 10,
+ 'run_reduction': 3,
+ 'save_path': '../checkpoints',
+ 'seed': 1,
+ 'setting': 'ind',
+ 'si': '1+2+3+4+5',
+ 'smoothness_alpha': 0.1,
+ 'soft_label': 0,
+ 'softclass': False,
+ 'split': 'fixed',
+ 'start_epoch': 30,
+ 'syn_steps': 900,
+ 'teacher_epochs': 1000,
+ 'threshold': 0.0,
+ 'tmp': 1.0,
+ 'ts': 4,
+ 'verbose': False,
+ 'wd_teacher': 0,
+ 'weight_decay': 0.0,
+ 'with_bn': False,
+ 'with_structure': 1}
+Loading data from splits: ../checkpoints/evolve/flickr/split_1, ../checkpoints/evolve/flickr/split_2, ../checkpoints/evolve/flickr/split_3, ../checkpoints/evolve/flickr/split_4, ../checkpoints/evolve/flickr/split_5
+train nodes num: 44625
+val nodes num: 22312
+test nodes num: 22313
+total nodes num: 89250
+Merged inductive subgraphs into a single graph with 89250 nodes.
+[Time] get_data: 4.71 s
+target reduced size:446
+actual reduced size:446
+adj_syn: (446, 446) feat_syn: torch.Size([446, 500])
+  0%|          | 0/20 [00:00<?, ?it/s]  5%|▌         | 1/20 [00:34<10:47, 34.05s/it] 10%|█         | 2/20 [01:07<10:07, 33.73s/it] 15%|█▌        | 3/20 [01:41<09:31, 33.62s/it] 20%|██        | 4/20 [02:14<08:57, 33.60s/it] 25%|██▌       | 5/20 [02:48<08:23, 33.58s/it] 30%|███       | 6/20 [03:21<07:49, 33.57s/it] 35%|███▌      | 7/20 [03:55<07:16, 33.55s/it] 40%|████      | 8/20 [04:28<06:42, 33.55s/it] 45%|████▌     | 9/20 [05:02<06:09, 33.55s/it] 50%|█████     | 10/20 [05:36<05:37, 33.76s/it] 55%|█████▌    | 11/20 [06:09<05:02, 33.60s/it] 60%|██████    | 12/20 [06:43<04:28, 33.58s/it] 65%|██████▌   | 13/20 [07:16<03:54, 33.56s/it] 70%|███████   | 14/20 [07:50<03:21, 33.54s/it] 75%|███████▌  | 15/20 [08:23<02:47, 33.53s/it] 80%|████████  | 16/20 [08:57<02:14, 33.53s/it] 85%|████████▌ | 17/20 [09:30<01:40, 33.52s/it] 90%|█████████ | 18/20 [10:04<01:07, 33.53s/it] 95%|█████████▌| 19/20 [10:37<00:33, 33.54s/it]100%|██████████| 20/20 [11:12<00:00, 33.75s/it]100%|██████████| 20/20 [11:12<00:00, 33.61s/it]
+Saved ../checkpoints/reduced_graph/random/si1+2+3+4+5/adj_flickr_0.01_1.pt
+Saving ../sfgc_buffer/flickr_None_0.25_1+2+3+4+5/replay_buffer_2.pt
+Saving ../sfgc_buffer/flickr_None_0.25_1+2+3+4+5/replay_buffer_3.pt
+selected nodes: 446
+induced edges: 16
+Function Time: 0.03933779802173376 s
+Original graph:88.78 Mb  Condensed graph:1.61 Mb
+  0%|                                                                      | 0/1000 [00:00<?, ?it/s]  0%|                     | 0/1000 [00:02<?, ?it/s, File ID = 0 Total_Loss = 4.7957 Syn_Lr = 0.2000]  0%|             | 1/1000 [00:02<47:12,  2.84s/it, File ID = 0 Total_Loss = 4.7957 Syn_Lr = 0.2000]  0%|             | 1/1000 [00:05<47:12,  2.84s/it, File ID = 0 Total_Loss = 3.3478 Syn_Lr = 0.1981]  0%|             | 2/1000 [00:05<43:31,  2.62s/it, File ID = 0 Total_Loss = 3.3478 Syn_Lr = 0.1981]  0%|             | 2/1000 [00:07<43:31,  2.62s/it, File ID = 0 Total_Loss = 2.8939 Syn_Lr = 0.1949]  0%|             | 3/1000 [00:07<42:03,  2.53s/it, File ID = 0 Total_Loss = 2.8939 Syn_Lr = 0.1949]  0%|             | 3/1000 [00:10<42:03,  2.53s/it, File ID = 0 Total_Loss = 5.0982 Syn_Lr = 0.5215]  0%|             | 4/1000 [00:10<41:22,  2.49s/it, File ID = 0 Total_Loss = 5.0982 Syn_Lr = 0.5215]  0%|        | 4/1000 [00:12<41:22,  2.49s/it, File ID = 0 Total_Loss = 19.5067 Syn_Lr = -5085.5635]  0%|        | 5/1000 [00:12<40:54,  2.47s/it, File ID = 0 Total_Loss = 19.5067 Syn_Lr = -5085.5635]  0%|        | 5/1000 [00:15<49:46,  3.00s/it, File ID = 0 Total_Loss = 19.5067 Syn_Lr = -5085.5635]
+[Time] reduce: 690.28 s
+Peak CPU Memory: 2969.22 MB
+Peak GPU Memory: 3154.30 MB
+Evaluating reduced data using GCN
+  0%|          | 0/10 [00:00<?, ?it/s]  0%|          | 0/10 [00:02<?, ?it/s, test_acc=0.438] 10%|█         | 1/10 [00:02<00:20,  2.28s/it, test_acc=0.438] 10%|█         | 1/10 [00:04<00:20,  2.28s/it, test_acc=0.44]  20%|██        | 2/10 [00:04<00:18,  2.26s/it, test_acc=0.44] 20%|██        | 2/10 [00:06<00:18,  2.26s/it, test_acc=0.441] 30%|███       | 3/10 [00:06<00:15,  2.26s/it, test_acc=0.441] 30%|███       | 3/10 [00:09<00:15,  2.26s/it, test_acc=0.442] 40%|████      | 4/10 [00:09<00:13,  2.26s/it, test_acc=0.442] 40%|████      | 4/10 [00:11<00:13,  2.26s/it, test_acc=0.436] 50%|█████     | 5/10 [00:11<00:11,  2.26s/it, test_acc=0.436] 50%|█████     | 5/10 [00:13<00:11,  2.26s/it, test_acc=0.442] 60%|██████    | 6/10 [00:13<00:09,  2.26s/it, test_acc=0.442] 60%|██████    | 6/10 [00:15<00:09,  2.26s/it, test_acc=0.439] 70%|███████   | 7/10 [00:15<00:06,  2.26s/it, test_acc=0.439] 70%|███████   | 7/10 [00:18<00:06,  2.26s/it, test_acc=0.435] 80%|████████  | 8/10 [00:18<00:04,  2.26s/it, test_acc=0.435] 80%|████████  | 8/10 [00:20<00:04,  2.26s/it, test_acc=0.439] 90%|█████████ | 9/10 [00:20<00:02,  2.26s/it, test_acc=0.439] 90%|█████████ | 9/10 [00:22<00:02,  2.26s/it, test_acc=0.437]100%|██████████| 10/10 [00:22<00:00,  2.26s/it, test_acc=0.437]100%|██████████| 10/10 [00:22<00:00,  2.26s/it, test_acc=0.437]
+Val Mean Accuracy: 43.98 +/- 0.28
+Test Mean Accuracy: 43.90 +/- 0.23
+[Time] evaluation: 22.78 s

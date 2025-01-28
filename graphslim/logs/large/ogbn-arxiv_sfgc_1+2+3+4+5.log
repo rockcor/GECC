@@ -1,0 +1,110 @@
+{'activation': 'relu',
+ 'agg_alpha': 0.5,
+ 'agg_beta': 0.5,
+ 'agg_gamma': 0.0,
+ 'aggpreprocess': False,
+ 'alpha': 0.1,
+ 'attack': None,
+ 'batch_adj': 1,
+ 'checkpoints': [-1, 99, 199, 299, 399, 499, 599, 699, 799, 899, 999],
+ 'clustering_method': 'kmeans',
+ 'coarsen_strategy': 'greedy',
+ 'condense_model': 'GCN',
+ 'dataset': 'ogbn-arxiv',
+ 'device': 'cuda:0',
+ 'dis_metric': 'ours',
+ 'dm': False,
+ 'dropout': 0.5,
+ 'eigen_k': 60,
+ 'epochs': 1000,
+ 'eval_epochs': 300,
+ 'eval_interval': 100,
+ 'eval_loss': 'CE',
+ 'eval_model': 'GCN',
+ 'eval_wd': 0.0005,
+ 'eval_whole': False,
+ 'evolve': False,
+ 'evolve_time': 5,
+ 'expert_epochs': 1900,
+ 'feat_alpha': 10,
+ 'final_eval_model': 'GCN',
+ 'fuzziness': 1.0,
+ 'gamma': 0.5,
+ 'gm': False,
+ 'gpu_id': 0,
+ 'hidden': 256,
+ 'init': 'random',
+ 'inner_loop': 0,
+ 'label_kld': False,
+ 'load_path': '../../data',
+ 'logger': <Logger graphslim.config (INFO)>,
+ 'lr': 0.01,
+ 'lr_adj': 0.0001,
+ 'lr_eigenvec': 0.01,
+ 'lr_feat': 0.1,
+ 'lr_student': 0.1,
+ 'lr_teacher': 1,
+ 'lr_y': 0.0,
+ 'method': 'sfgc',
+ 'metric': <function accuracy at 0x1519e9b638b0>,
+ 'mx_size': 100,
+ 'nlayers': 2,
+ 'no_buff': False,
+ 'ntrans': 1,
+ 'optim': 'SGD',
+ 'outer_loop': 10,
+ 'pre_norm': True,
+ 'ptb_r': 0.25,
+ 'ratio': 0.8,
+ 'reduction_rate': 0.01,
+ 'run_eval': 10,
+ 'run_inter_eval': 10,
+ 'run_reduction': 3,
+ 'save_path': '../checkpoints',
+ 'seed': 1,
+ 'setting': 'trans',
+ 'si': '1+2+3+4+5',
+ 'smoothness_alpha': 0.1,
+ 'soft_label': 0,
+ 'softclass': False,
+ 'split': 'fixed',
+ 'start_epoch': 30,
+ 'syn_steps': 1000,
+ 'teacher_epochs': 2000,
+ 'threshold': 0.0,
+ 'tmp': 1.0,
+ 'ts': 4,
+ 'verbose': False,
+ 'wd_teacher': 0,
+ 'weight_decay': 0.0,
+ 'with_bn': False,
+ 'with_structure': 1}
+Loading data from splits: ../checkpoints/evolve/ogbn-arxiv/split_1, ../checkpoints/evolve/ogbn-arxiv/split_2, ../checkpoints/evolve/ogbn-arxiv/split_3, ../checkpoints/evolve/ogbn-arxiv/split_4, ../checkpoints/evolve/ogbn-arxiv/split_5
+train nodes num: 90941
+val nodes num: 29799
+test nodes num: 48603
+total nodes num: 169343
+train_nodes num in split: 90941
+val_nodes num in split: 29799
+test_nodes num in split: 48603
+[Time] get_data: 4.09 s
+target reduced size:909
+actual reduced size:909
+adj_syn: (909, 909) feat_syn: torch.Size([909, 128])
+  0%|          | 0/20 [00:00<?, ?it/s]  5%|▌         | 1/20 [00:40<12:58, 40.96s/it] 10%|█         | 2/20 [01:21<12:08, 40.47s/it] 15%|█▌        | 3/20 [02:01<11:25, 40.33s/it] 20%|██        | 4/20 [02:41<10:44, 40.25s/it] 25%|██▌       | 5/20 [03:21<10:03, 40.23s/it] 30%|███       | 6/20 [04:01<09:22, 40.19s/it] 35%|███▌      | 7/20 [04:41<08:42, 40.19s/it] 40%|████      | 8/20 [05:21<08:01, 40.16s/it] 45%|████▌     | 9/20 [06:02<07:21, 40.17s/it] 50%|█████     | 10/20 [06:42<06:43, 40.35s/it] 55%|█████▌    | 11/20 [07:23<06:02, 40.30s/it] 60%|██████    | 12/20 [08:03<05:21, 40.24s/it] 65%|██████▌   | 13/20 [08:43<04:41, 40.22s/it] 70%|███████   | 14/20 [09:23<04:01, 40.19s/it] 75%|███████▌  | 15/20 [10:03<03:20, 40.18s/it] 80%|████████  | 16/20 [10:43<02:40, 40.16s/it] 85%|████████▌ | 17/20 [11:23<02:00, 40.17s/it] 90%|█████████ | 18/20 [12:04<01:20, 40.16s/it] 95%|█████████▌| 19/20 [12:44<00:40, 40.16s/it]100%|██████████| 20/20 [13:24<00:00, 40.30s/it]100%|██████████| 20/20 [13:24<00:00, 40.24s/it]
+Saved ../checkpoints/reduced_graph/random/si1+2+3+4+5/adj_ogbn-arxiv_0.01_1.pt
+Saving ../sfgc_buffer/ogbn-arxiv_None_0.25_1+2+3+4+5/replay_buffer_0.pt
+Saving ../sfgc_buffer/ogbn-arxiv_None_0.25_1+2+3+4+5/replay_buffer_1.pt
+selected nodes: 909
+induced edges: 66
+Function Time: 0.023794869892299175 s
+Original graph:56.36 Mb  Condensed graph:3.60 Mb
+  0%|                                                                      | 0/1000 [00:00<?, ?it/s]  0%|                    | 0/1000 [00:01<?, ?it/s, File ID = 0 Total_Loss = 36.6510 Syn_Lr = 0.1000]  0%|            | 1/1000 [00:01<32:30,  1.95s/it, File ID = 0 Total_Loss = 36.6510 Syn_Lr = 0.1000]  0%|            | 1/1000 [00:01<32:32,  1.95s/it, File ID = 0 Total_Loss = 36.6510 Syn_Lr = 0.1000]
+Traceback (most recent call last):
+  File "/mnt/gs21/scratch/yangji73/gsb/Clustering-GC/graphslim/train_split.py", line 92, in <module>
+    reduced_graph = agent.reduce(graph, verbose=args.verbose)
+  File "/mnt/gs21/scratch/yangji73/gsb/Clustering-GC/graphslim/evaluation/utils.py", line 139, in wrapper
+    result = func(*args, **kwargs)
+  File "/mnt/gs21/scratch/yangji73/gsb/Clustering-GC/graphslim/condensation/sfgc.py", line 163, in reduce
+    target_params = expert_trajectory[start_epoch + args.expert_epochs // 10]
+IndexError: list index out of range

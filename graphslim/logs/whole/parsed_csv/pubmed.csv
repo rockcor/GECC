@@ -1,0 +1,6 @@
+method,split,reduce_time,test_acc
+unknown,si1+2+3,5.6770000000000005,76.82
+unknown,si1,5.7829999999999995,72.91
+unknown,si1+2+3+4,5.688000000000001,77.51
+unknown,si1+2+3+4+5,5.828,78.65
+unknown,si1+2,5.796,75.03

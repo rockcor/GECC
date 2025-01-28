@@ -1,0 +1,126 @@
+{'activation': 'relu',
+ 'agg_alpha': 0.0,
+ 'agg_beta': 0.0,
+ 'agg_gamma': 0.9,
+ 'aggpreprocess': False,
+ 'alpha': 0.1,
+ 'attack': None,
+ 'batch_adj': 1,
+ 'checkpoints': [-1, 99, 199, 299, 399, 499, 599, 699, 799, 899, 999],
+ 'clustering_method': 'kmeans',
+ 'coarsen_strategy': 'greedy',
+ 'condense_model': 'GCN',
+ 'dataset': 'ogbn-products',
+ 'device': 'cuda:0',
+ 'dis_metric': 'ours',
+ 'dm': False,
+ 'dropout': 0.5,
+ 'eigen_k': 60,
+ 'epochs': 1000,
+ 'eval_epochs': 300,
+ 'eval_interval': 100,
+ 'eval_loss': 'CE',
+ 'eval_model': 'GCN',
+ 'eval_wd': 0.0005,
+ 'eval_whole': False,
+ 'evolve': False,
+ 'evolve_time': 5,
+ 'feat_alpha': 10,
+ 'final_eval_model': 'GCN',
+ 'fuzziness': 1.0,
+ 'gamma': 0.5,
+ 'gm': False,
+ 'gpu_id': 0,
+ 'hidden': 256,
+ 'init': 'random',
+ 'inner_loop': 0,
+ 'label_kld': False,
+ 'load_path': '../../data',
+ 'logger': <Logger graphslim.config (INFO)>,
+ 'lr': 0.01,
+ 'lr_adj': 0.0001,
+ 'lr_eigenvec': 0.01,
+ 'lr_feat': 0.0001,
+ 'lr_y': 0.0,
+ 'method': 'eca',
+ 'metric': <function accuracy at 0x14d32c2558b0>,
+ 'mx_size': 100,
+ 'nlayers': 2,
+ 'no_buff': False,
+ 'ntrans': 1,
+ 'optim': 'Adam',
+ 'outer_loop': 10,
+ 'pre_norm': True,
+ 'ptb_r': 0.25,
+ 'ratio': 0.8,
+ 'reduction_rate': 0.001,
+ 'run_eval': 10,
+ 'run_inter_eval': 10,
+ 'run_reduction': 3,
+ 'save_path': '../checkpoints',
+ 'seed': 1,
+ 'setting': 'trans',
+ 'si': '1',
+ 'smoothness_alpha': 0.1,
+ 'soft_label': 0,
+ 'softclass': False,
+ 'split': 'fixed',
+ 'threshold': 0.0,
+ 'tmp': 1.0,
+ 'ts': 4,
+ 'verbose': False,
+ 'weight_decay': 0.0,
+ 'with_bn': False,
+ 'with_structure': 1}
+No config file found or error in json format, please use method_config(args)
+Loading data from splits: ../checkpoints/evolve/ogbn-products/split_1
+train nodes num: 196615
+val nodes num: 39323
+test nodes num: 2213091
+total nodes num: 2449029
+train_nodes num in split: 39327
+val_nodes num in split: 39323
+test_nodes num in split: 2213091
+[Time] get_data: 63.45 s
+Saved ../checkpoints/reduced_graph/eca/si1/adj_ogbn-products_0.001_1.pt
+K-Means converged at iteration 1
+K-Means converged at iteration 6
+K-Means converged at iteration 15
+K-Means converged at iteration 8
+K-Means converged at iteration 30
+K-Means converged at iteration 1
+K-Means converged at iteration 18
+K-Means converged at iteration 34
+K-Means converged at iteration 12
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 6
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 0
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+[Time] reduce: 142.18 s
+Peak CPU Memory: 17372.20 MB
+Peak GPU Memory: 2151.72 MB
+Evaluating reduced data using GCN
+  0%|          | 0/10 [00:00<?, ?it/s]  0%|          | 0/10 [04:13<?, ?it/s, test_acc=0.603] 10%|█         | 1/10 [04:13<38:02, 253.63s/it, test_acc=0.603] 10%|█         | 1/10 [08:27<38:02, 253.63s/it, test_acc=0.61]  20%|██        | 2/10 [08:27<33:49, 253.67s/it, test_acc=0.61] 20%|██        | 2/10 [12:40<33:49, 253.67s/it, test_acc=0.604] 30%|███       | 3/10 [12:40<29:35, 253.63s/it, test_acc=0.604] 30%|███       | 3/10 [16:53<29:35, 253.63s/it, test_acc=0.608] 40%|████      | 4/10 [16:53<25:20, 253.36s/it, test_acc=0.608] 40%|████      | 4/10 [21:07<25:20, 253.36s/it, test_acc=0.612] 50%|█████     | 5/10 [21:07<21:06, 253.30s/it, test_acc=0.612] 50%|█████     | 5/10 [25:20<21:06, 253.30s/it, test_acc=0.613] 60%|██████    | 6/10 [25:20<16:53, 253.41s/it, test_acc=0.613] 60%|██████    | 6/10 [29:34<16:53, 253.41s/it, test_acc=0.602] 70%|███████   | 7/10 [29:34<12:40, 253.39s/it, test_acc=0.602] 70%|███████   | 7/10 [33:47<12:40, 253.39s/it, test_acc=0.606] 80%|████████  | 8/10 [33:47<08:26, 253.50s/it, test_acc=0.606] 80%|████████  | 8/10 [38:01<08:26, 253.50s/it, test_acc=0.609] 90%|█████████ | 9/10 [38:01<04:13, 253.73s/it, test_acc=0.609] 90%|█████████ | 9/10 [42:15<04:13, 253.73s/it, test_acc=0.609]100%|██████████| 10/10 [42:15<00:00, 253.77s/it, test_acc=0.609]100%|██████████| 10/10 [42:15<00:00, 253.58s/it, test_acc=0.609]
+Val Mean Accuracy: 75.01 +/- 0.14
+Test Mean Accuracy: 60.76 +/- 0.37
+[Time] evaluation: 2535.85 s

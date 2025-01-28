@@ -1,0 +1,11 @@
+dataset,approach,split,class_index,iteration,test_acc,evaluation_time_div_10,log_file
+coraciteseerpubmedflickrogbn-arxivogbn-productsreddt,non-Evolve,1,,,,,coraciteseerpubmedflickrogbn-arxivogbn-productsreddt_eca_1.log
+coraciteseerpubmedflickrogbn-arxivogbn-productsreddt,non-Evolve,1+2,,,,,coraciteseerpubmedflickrogbn-arxivogbn-productsreddt_eca_1+2.log
+coraciteseerpubmedflickrogbn-arxivogbn-productsreddt,non-Evolve,1+2+3,,,,,coraciteseerpubmedflickrogbn-arxivogbn-productsreddt_eca_1+2+3.log
+coraciteseerpubmedflickrogbn-arxivogbn-productsreddt,non-Evolve,1+2+3+4,,,,,coraciteseerpubmedflickrogbn-arxivogbn-productsreddt_eca_1+2+3+4.log
+coraciteseerpubmedflickrogbn-arxivogbn-productsreddt,non-Evolve,1+2+3+4+5,,,,,coraciteseerpubmedflickrogbn-arxivogbn-productsreddt_eca_1+2+3+4+5.log
+coraciteseerpubmedflickrogbn-arxivogbn-productsreddt,Evolve,1,,,,,coraciteseerpubmedflickrogbn-arxivogbn-productsreddt_eca_1.log
+coraciteseerpubmedflickrogbn-arxivogbn-productsreddt,Evolve,1+2,,,,,coraciteseerpubmedflickrogbn-arxivogbn-productsreddt_eca_1+2.log
+coraciteseerpubmedflickrogbn-arxivogbn-productsreddt,Evolve,1+2+3,,,,,coraciteseerpubmedflickrogbn-arxivogbn-productsreddt_eca_1+2+3.log
+coraciteseerpubmedflickrogbn-arxivogbn-productsreddt,Evolve,1+2+3+4,,,,,coraciteseerpubmedflickrogbn-arxivogbn-productsreddt_eca_1+2+3+4.log
+coraciteseerpubmedflickrogbn-arxivogbn-productsreddt,Evolve,1+2+3+4+5,,,,,coraciteseerpubmedflickrogbn-arxivogbn-productsreddt_eca_1+2+3+4+5.log

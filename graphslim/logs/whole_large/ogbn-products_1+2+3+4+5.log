@@ -1,0 +1,91 @@
+{'activation': 'relu',
+ 'agg_alpha': 0.5,
+ 'agg_beta': 0.5,
+ 'agg_gamma': 0.0,
+ 'aggpreprocess': False,
+ 'alpha': 0.1,
+ 'attack': None,
+ 'batch_adj': 1,
+ 'checkpoints': [-1, 99, 199, 299, 399, 499, 599, 699, 799, 899, 999],
+ 'clustering_method': 'kmeans',
+ 'coarsen_strategy': 'greedy',
+ 'condense_model': 'GCN',
+ 'dataset': 'ogbn-products',
+ 'device': 'cuda:0',
+ 'dis_metric': 'ours',
+ 'dm': False,
+ 'dropout': 0.5,
+ 'eigen_k': 60,
+ 'epochs': 1000,
+ 'eval_epochs': 300,
+ 'eval_interval': 100,
+ 'eval_loss': 'CE',
+ 'eval_model': 'GCN',
+ 'eval_wd': 0.0005,
+ 'eval_whole': True,
+ 'evolve': False,
+ 'evolve_time': 5,
+ 'feat_alpha': 10,
+ 'final_eval_model': 'GCN',
+ 'fuzziness': 1.0,
+ 'gamma': 0.5,
+ 'gm': False,
+ 'gpu_id': 0,
+ 'hidden': 256,
+ 'init': 'random',
+ 'inner_loop': 0,
+ 'label_kld': False,
+ 'load_path': '../../data',
+ 'logger': <Logger graphslim.config (INFO)>,
+ 'lr': 0.01,
+ 'lr_adj': 0.0001,
+ 'lr_eigenvec': 0.01,
+ 'lr_feat': 0.0001,
+ 'lr_y': 0.0,
+ 'method': 'eca',
+ 'metric': <function accuracy at 0x14c70f759ee0>,
+ 'mx_size': 100,
+ 'nlayers': 2,
+ 'no_buff': False,
+ 'ntrans': 1,
+ 'optim': 'Adam',
+ 'outer_loop': 10,
+ 'pre_norm': True,
+ 'ptb_r': 0.25,
+ 'ratio': 0.8,
+ 'reduction_rate': 0.001,
+ 'run_eval': 10,
+ 'run_inter_eval': 10,
+ 'run_reduction': 3,
+ 'save_path': '../checkpoints',
+ 'seed': 1,
+ 'setting': 'trans',
+ 'si': '1+2+3+4+5',
+ 'smoothness_alpha': 0.1,
+ 'soft_label': 0,
+ 'softclass': False,
+ 'split': 'fixed',
+ 'threshold': 0.0,
+ 'tmp': 1.0,
+ 'ts': 4,
+ 'verbose': False,
+ 'weight_decay': 0.0,
+ 'with_bn': False,
+ 'with_structure': 1}
+No config file found or error in json format, please use method_config(args)
+[Time] get_data: 0.23 s
+Loading data from splits: ../checkpoints/evolve/ogbn-products/split_1, ../checkpoints/evolve/ogbn-products/split_2, ../checkpoints/evolve/ogbn-products/split_3, ../checkpoints/evolve/ogbn-products/split_4, ../checkpoints/evolve/ogbn-products/split_5
+train nodes num: 196615
+val nodes num: 39323
+test nodes num: 2213091
+total nodes num: 2449029
+train_nodes num in split: 196615
+val_nodes num in split: 39323
+test_nodes num in split: 2213091
+Evaluating reduced data using GCN
+  0%|          | 0/10 [00:00<?, ?it/s]  0%|          | 0/10 [09:19<?, ?it/s, test_acc=0.736] 10%|█         | 1/10 [09:19<1:23:57, 559.72s/it, test_acc=0.736] 10%|█         | 1/10 [18:36<1:23:57, 559.72s/it, test_acc=0.737] 20%|██        | 2/10 [18:36<1:14:25, 558.15s/it, test_acc=0.737] 20%|██        | 2/10 [27:52<1:14:25, 558.15s/it, test_acc=0.737] 30%|███       | 3/10 [27:52<1:04:59, 557.13s/it, test_acc=0.737] 30%|███       | 3/10 [37:07<1:04:59, 557.13s/it, test_acc=0.739] 40%|████      | 4/10 [37:07<55:36, 556.05s/it, test_acc=0.739]   40%|████      | 4/10 [46:20<55:36, 556.05s/it, test_acc=0.738] 50%|█████     | 5/10 [46:20<46:15, 555.07s/it, test_acc=0.738] 50%|█████     | 5/10 [55:34<46:15, 555.07s/it, test_acc=0.741] 60%|██████    | 6/10 [55:34<36:58, 554.59s/it, test_acc=0.741] 60%|██████    | 6/10 [1:04:47<36:58, 554.59s/it, test_acc=0.739] 70%|███████   | 7/10 [1:04:47<27:42, 554.24s/it, test_acc=0.739] 70%|███████   | 7/10 [1:14:00<27:42, 554.24s/it, test_acc=0.739] 80%|████████  | 8/10 [1:14:00<18:27, 553.93s/it, test_acc=0.739] 80%|████████  | 8/10 [1:23:14<18:27, 553.93s/it, test_acc=0.74]  90%|█████████ | 9/10 [1:23:14<09:13, 553.81s/it, test_acc=0.74] 90%|█████████ | 9/10 [1:32:27<09:13, 553.81s/it, test_acc=0.737]100%|██████████| 10/10 [1:32:27<00:00, 553.67s/it, test_acc=0.737]100%|██████████| 10/10 [1:32:27<00:00, 554.78s/it, test_acc=0.737]
+Val Mean Accuracy: 90.52 +/- 0.04
+Test Mean Accuracy: 73.82 +/- 0.16
+[Time] evaluate: 5622.26 s
+Peak CPU Memory: 19938.28 MB
+Peak GPU Memory: 20656.31 MB

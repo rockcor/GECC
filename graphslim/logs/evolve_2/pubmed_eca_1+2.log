@@ -1,0 +1,97 @@
+{'activation': 'relu',
+ 'agg_alpha': 0.3,
+ 'agg_beta': 0.9,
+ 'agg_gamma': 0.0,
+ 'aggpreprocess': False,
+ 'alpha': 0.1,
+ 'attack': None,
+ 'batch_adj': 1,
+ 'checkpoints': [-1, 99, 199, 299, 399, 499, 599, 699, 799, 899, 999],
+ 'clustering_method': 'kmeans',
+ 'coarsen_strategy': 'greedy',
+ 'condense_model': 'GCN',
+ 'dataset': 'pubmed',
+ 'device': 'cuda:0',
+ 'dis_metric': 'ours',
+ 'dm': False,
+ 'dropout': 0.5,
+ 'eigen_k': 60,
+ 'epochs': 1000,
+ 'eval_epochs': 300,
+ 'eval_interval': 100,
+ 'eval_loss': 'CE',
+ 'eval_model': 'GCN',
+ 'eval_wd': 0.0005,
+ 'eval_whole': False,
+ 'evolve': True,
+ 'evolve_time': 5,
+ 'feat_alpha': 10,
+ 'final_eval_model': 'GCN',
+ 'fuzziness': 1.0,
+ 'gamma': 0.5,
+ 'gm': False,
+ 'gpu_id': 0,
+ 'hidden': 256,
+ 'init': 'random',
+ 'inner_loop': 0,
+ 'label_kld': False,
+ 'load_path': '../../data',
+ 'logger': <Logger graphslim.config (INFO)>,
+ 'lr': 0.01,
+ 'lr_adj': 0.0001,
+ 'lr_eigenvec': 0.01,
+ 'lr_feat': 0.0001,
+ 'lr_y': 0.0,
+ 'method': 'eca',
+ 'metric': <function accuracy at 0x146e8f8958b0>,
+ 'mx_size': 100,
+ 'nlayers': 2,
+ 'no_buff': False,
+ 'ntrans': 1,
+ 'optim': 'Adam',
+ 'outer_loop': 10,
+ 'pre_norm': True,
+ 'ptb_r': 0.25,
+ 'ratio': 0.8,
+ 'reduction_rate': 0.5,
+ 'run_eval': 10,
+ 'run_inter_eval': 10,
+ 'run_reduction': 3,
+ 'save_path': '../checkpoints',
+ 'seed': 1,
+ 'setting': 'trans',
+ 'si': '1+2',
+ 'smoothness_alpha': 0.1,
+ 'soft_label': 0,
+ 'softclass': False,
+ 'split': 'fixed',
+ 'threshold': 0.0,
+ 'tmp': 1.0,
+ 'ts': 4,
+ 'verbose': False,
+ 'weight_decay': 0.0,
+ 'with_bn': False,
+ 'with_structure': 1}
+Saved ../checkpoints/reduced_graph/eca/si1+2/adj_pubmed_0.5_1.pt
+No config file found or error in json format, please use method_config(args)
+Loading data from splits: ../checkpoints/evolve/pubmed/split_1, ../checkpoints/evolve/pubmed/split_2
+train nodes num: 60
+val nodes num: 500
+test nodes num: 1000
+total nodes num: 19717
+train_nodes num in split: 24
+val_nodes num in split: 500
+test_nodes num in split: 1000
+[Time] get_data: 0.81 s
+Using previous centroids
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+K-Means converged at iteration 1
+[Time] reduce: 1.39 s
+Peak CPU Memory: 1707.95 MB
+Peak GPU Memory: 232.74 MB
+Evaluating reduced data using GCN
+  0%|          | 0/10 [00:00<?, ?it/s]  0%|          | 0/10 [00:01<?, ?it/s, test_acc=0.762] 10%|█         | 1/10 [00:01<00:14,  1.58s/it, test_acc=0.762] 10%|█         | 1/10 [00:02<00:14,  1.58s/it, test_acc=0.744] 20%|██        | 2/10 [00:02<00:08,  1.05s/it, test_acc=0.744] 20%|██        | 2/10 [00:02<00:08,  1.05s/it, test_acc=0.748] 30%|███       | 3/10 [00:02<00:06,  1.14it/s, test_acc=0.748] 30%|███       | 3/10 [00:03<00:06,  1.14it/s, test_acc=0.749] 40%|████      | 4/10 [00:03<00:04,  1.26it/s, test_acc=0.749] 40%|████      | 4/10 [00:04<00:04,  1.26it/s, test_acc=0.76]  50%|█████     | 5/10 [00:04<00:03,  1.33it/s, test_acc=0.76] 50%|█████     | 5/10 [00:04<00:03,  1.33it/s, test_acc=0.751] 60%|██████    | 6/10 [00:04<00:02,  1.38it/s, test_acc=0.751] 60%|██████    | 6/10 [00:05<00:02,  1.38it/s, test_acc=0.754] 70%|███████   | 7/10 [00:05<00:02,  1.41it/s, test_acc=0.754] 70%|███████   | 7/10 [00:06<00:02,  1.41it/s, test_acc=0.757] 80%|████████  | 8/10 [00:06<00:01,  1.44it/s, test_acc=0.757] 80%|████████  | 8/10 [00:06<00:01,  1.44it/s, test_acc=0.743] 90%|█████████ | 9/10 [00:06<00:00,  1.45it/s, test_acc=0.743] 90%|█████████ | 9/10 [00:07<00:00,  1.45it/s, test_acc=0.741]100%|██████████| 10/10 [00:07<00:00,  1.47it/s, test_acc=0.741]100%|██████████| 10/10 [00:07<00:00,  1.31it/s, test_acc=0.741]
+Val Mean Accuracy: 77.24 +/- 0.60
+Test Mean Accuracy: 75.09 +/- 0.69
+[Time] evaluation: 7.63 s

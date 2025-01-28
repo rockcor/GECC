@@ -1,0 +1,15 @@
+#!/bin/bash --login
+#SBATCH --time=2:00:00             # limit of wall clock time - how long the job will run (same as -t)
+#SBATCH --nodes=1                 # number of different nodes - could be an exact number or a range of nodes (same as -N)
+#SBATCH --ntasks=1                  # number of tasks - how many tasks (nodes) that you require (same as -n)
+#SBATCH --cpus-per-task=8           # number of CPUs (or cores) per task (same as -c)
+#SBATCH --gres=gpu:k80:1
+#SBATCH --mem=20G            # memory required per allocated CPU (or core) - amount of memory (in bytes)
+#SBATCH --job-name flickr   # you can give your job a name for easier identification (same as -J)
+
+source ~/.bashrc
+conda activate pygc
+
+echo '====start running===='
+python train_all.py --method eca --reduction_rate 0.5 --dataset cora --agg_alpha 0.4 --agg_beta 0.2 --agg_gamma 0.4 -D citeseer
+echo '=====end======='

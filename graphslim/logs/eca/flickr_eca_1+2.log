@@ -1,0 +1,98 @@
+{'activation': 'relu',
+ 'agg_alpha': 0.5,
+ 'agg_beta': 0.5,
+ 'agg_gamma': 0.5,
+ 'aggpreprocess': False,
+ 'alpha': 0.1,
+ 'attack': None,
+ 'batch_adj': 1,
+ 'checkpoints': [-1, 99, 199, 299, 399, 499, 599, 699, 799, 899, 999],
+ 'clustering_method': 'kmeans',
+ 'coarsen_strategy': 'greedy',
+ 'condense_model': 'GCN',
+ 'dataset': 'flickr',
+ 'device': 'cuda:0',
+ 'dis_metric': 'ours',
+ 'dm': False,
+ 'dropout': 0.5,
+ 'eigen_k': 60,
+ 'epochs': 1000,
+ 'eval_epochs': 300,
+ 'eval_interval': 100,
+ 'eval_loss': 'CE',
+ 'eval_model': 'GCN',
+ 'eval_wd': 0.01,
+ 'eval_whole': False,
+ 'evolve': False,
+ 'evolve_time': 5,
+ 'feat_alpha': 10,
+ 'final_eval_model': 'GCN',
+ 'fuzziness': 1.0,
+ 'gamma': 0.5,
+ 'gm': False,
+ 'gpu_id': 0,
+ 'hidden': 256,
+ 'init': 'random',
+ 'inner_loop': 0,
+ 'label_kld': False,
+ 'load_path': '../../data',
+ 'logger': <Logger graphslim.config (INFO)>,
+ 'lr': 0.01,
+ 'lr_adj': 0.0001,
+ 'lr_eigenvec': 0.01,
+ 'lr_feat': 0.0001,
+ 'lr_y': 0.0,
+ 'method': 'eca',
+ 'metric': <function accuracy at 0x14ad71e958b0>,
+ 'mx_size': 100,
+ 'nlayers': 2,
+ 'no_buff': False,
+ 'ntrans': 1,
+ 'optim': 'Adam',
+ 'outer_loop': 10,
+ 'pre_norm': True,
+ 'ptb_r': 0.25,
+ 'ratio': 0.8,
+ 'reduction_rate': 0.01,
+ 'run_eval': 10,
+ 'run_inter_eval': 10,
+ 'run_reduction': 3,
+ 'save_path': '../checkpoints',
+ 'seed': 1,
+ 'setting': 'ind',
+ 'si': '1+2',
+ 'smoothness_alpha': 0.1,
+ 'soft_label': 0,
+ 'softclass': False,
+ 'split': 'fixed',
+ 'threshold': 0.0,
+ 'tmp': 1.0,
+ 'ts': 4,
+ 'verbose': False,
+ 'weight_decay': 0.0,
+ 'with_bn': False,
+ 'with_structure': 1}
+Saved ../checkpoints/reduced_graph/eca/si1+2/adj_flickr_0.01_1.pt
+No config file found or error in json format, please use method_config(args)
+Loading data from splits: ../checkpoints/evolve/flickr/split_1, ../checkpoints/evolve/flickr/split_2
+train nodes num: 44625
+val nodes num: 22312
+test nodes num: 22313
+total nodes num: 89250
+Merged inductive subgraphs into a single graph with 62476 nodes.
+[Time] get_data: 2.85 s
+K-Means converged at iteration 39
+K-Means converged at iteration 21
+K-Means converged at iteration 12
+K-Means converged at iteration 20
+K-Means converged at iteration 37
+K-Means converged at iteration 26
+K-Means converged at iteration 43
+[Time] reduce: 2.33 s
+Peak CPU Memory: 2136.77 MB
+Peak GPU Memory: 2324.34 MB
+Evaluating reduced data using GCN
+  0%|          | 0/10 [00:00<?, ?it/s]  0%|          | 0/10 [00:01<?, ?it/s, test_acc=0.444] 10%|█         | 1/10 [00:01<00:14,  1.61s/it, test_acc=0.444] 10%|█         | 1/10 [00:02<00:14,  1.61s/it, test_acc=0.436] 20%|██        | 2/10 [00:02<00:08,  1.08s/it, test_acc=0.436] 20%|██        | 2/10 [00:03<00:08,  1.08s/it, test_acc=0.433] 30%|███       | 3/10 [00:03<00:06,  1.11it/s, test_acc=0.433] 30%|███       | 3/10 [00:03<00:06,  1.11it/s, test_acc=0.433] 40%|████      | 4/10 [00:03<00:04,  1.21it/s, test_acc=0.433] 40%|████      | 4/10 [00:04<00:04,  1.21it/s, test_acc=0.433] 50%|█████     | 5/10 [00:04<00:03,  1.29it/s, test_acc=0.433] 50%|█████     | 5/10 [00:05<00:03,  1.29it/s, test_acc=0.429] 60%|██████    | 6/10 [00:05<00:02,  1.33it/s, test_acc=0.429] 60%|██████    | 6/10 [00:05<00:02,  1.33it/s, test_acc=0.431] 70%|███████   | 7/10 [00:05<00:02,  1.36it/s, test_acc=0.431] 70%|███████   | 7/10 [00:06<00:02,  1.36it/s, test_acc=0.439] 80%|████████  | 8/10 [00:06<00:01,  1.38it/s, test_acc=0.439] 80%|████████  | 8/10 [00:07<00:01,  1.38it/s, test_acc=0.429] 90%|█████████ | 9/10 [00:07<00:00,  1.40it/s, test_acc=0.429] 90%|█████████ | 9/10 [00:07<00:00,  1.40it/s, test_acc=0.433]100%|██████████| 10/10 [00:07<00:00,  1.41it/s, test_acc=0.433]100%|██████████| 10/10 [00:07<00:00,  1.26it/s, test_acc=0.433]
+Val Mean Accuracy: 43.01 +/- 0.36
+Test Mean Accuracy: 43.41 +/- 0.44
+[Time] evaluation: 7.91 s

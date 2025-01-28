@@ -1,0 +1,89 @@
+{'activation': 'relu',
+ 'agg_alpha': 0.5,
+ 'agg_beta': 0.5,
+ 'agg_gamma': 0.0,
+ 'aggpreprocess': False,
+ 'alpha': 0.1,
+ 'attack': None,
+ 'batch_adj': 1,
+ 'checkpoints': [-1, 99, 199, 299, 399, 499, 599, 699, 799, 899, 999],
+ 'clustering_method': 'kmeans',
+ 'coarsen_strategy': 'greedy',
+ 'condense_model': 'GCN',
+ 'dataset': 'reddit',
+ 'device': 'cuda:0',
+ 'dis_metric': 'ours',
+ 'dm': False,
+ 'dropout': 0.5,
+ 'eigen_k': 60,
+ 'epochs': 1000,
+ 'eval_epochs': 300,
+ 'eval_interval': 100,
+ 'eval_loss': 'CE',
+ 'eval_model': 'GCN',
+ 'eval_wd': 0.0005,
+ 'eval_whole': True,
+ 'evolve': False,
+ 'evolve_time': 5,
+ 'feat_alpha': 10,
+ 'final_eval_model': 'GCN',
+ 'fuzziness': 1.0,
+ 'gamma': 0.5,
+ 'gm': False,
+ 'gpu_id': 0,
+ 'hidden': 256,
+ 'init': 'random',
+ 'inner_loop': 0,
+ 'label_kld': False,
+ 'load_path': '../../data',
+ 'logger': <Logger graphslim.config (INFO)>,
+ 'lr': 0.01,
+ 'lr_adj': 0.0001,
+ 'lr_eigenvec': 0.01,
+ 'lr_feat': 0.0001,
+ 'lr_y': 0.0,
+ 'method': 'eca',
+ 'metric': <function accuracy at 0x1501a775aee0>,
+ 'mx_size': 100,
+ 'nlayers': 2,
+ 'no_buff': False,
+ 'ntrans': 1,
+ 'optim': 'Adam',
+ 'outer_loop': 10,
+ 'pre_norm': True,
+ 'ptb_r': 0.25,
+ 'ratio': 0.8,
+ 'reduction_rate': 0.001,
+ 'run_eval': 10,
+ 'run_inter_eval': 10,
+ 'run_reduction': 3,
+ 'save_path': '../checkpoints',
+ 'seed': 1,
+ 'setting': 'ind',
+ 'si': '1+2+3+4',
+ 'smoothness_alpha': 0.1,
+ 'soft_label': 0,
+ 'softclass': False,
+ 'split': 'fixed',
+ 'threshold': 0.0,
+ 'tmp': 1.0,
+ 'ts': 4,
+ 'verbose': False,
+ 'weight_decay': 0.0,
+ 'with_bn': False,
+ 'with_structure': 1}
+No config file found or error in json format, please use method_config(args)
+[Time] get_data: 0.15 s
+Loading data from splits: ../checkpoints/evolve/reddit/split_1, ../checkpoints/evolve/reddit/split_2, ../checkpoints/evolve/reddit/split_3, ../checkpoints/evolve/reddit/split_4
+train nodes num: 153932
+val nodes num: 23699
+test nodes num: 55334
+total nodes num: 232965
+Merged inductive subgraphs into a single graph with 202179 nodes.
+Evaluating reduced data using GCN
+  0%|          | 0/10 [00:00<?, ?it/s]  0%|          | 0/10 [00:15<?, ?it/s, test_acc=0.94] 10%|█         | 1/10 [00:15<02:17, 15.26s/it, test_acc=0.94] 10%|█         | 1/10 [00:28<02:17, 15.26s/it, test_acc=0.94] 20%|██        | 2/10 [00:28<01:53, 14.14s/it, test_acc=0.94] 20%|██        | 2/10 [00:41<01:53, 14.14s/it, test_acc=0.94] 30%|███       | 3/10 [00:41<01:36, 13.77s/it, test_acc=0.94] 30%|███       | 3/10 [00:55<01:36, 13.77s/it, test_acc=0.94] 40%|████      | 4/10 [00:55<01:21, 13.60s/it, test_acc=0.94] 40%|████      | 4/10 [01:08<01:21, 13.60s/it, test_acc=0.94] 50%|█████     | 5/10 [01:08<01:07, 13.51s/it, test_acc=0.94] 50%|█████     | 5/10 [01:21<01:07, 13.51s/it, test_acc=0.94] 60%|██████    | 6/10 [01:21<00:53, 13.44s/it, test_acc=0.94] 60%|██████    | 6/10 [01:35<00:53, 13.44s/it, test_acc=0.94] 70%|███████   | 7/10 [01:35<00:40, 13.39s/it, test_acc=0.94] 70%|███████   | 7/10 [01:48<00:40, 13.39s/it, test_acc=0.94] 80%|████████  | 8/10 [01:48<00:26, 13.40s/it, test_acc=0.94] 80%|████████  | 8/10 [02:01<00:26, 13.40s/it, test_acc=0.94] 90%|█████████ | 9/10 [02:01<00:13, 13.38s/it, test_acc=0.94] 90%|█████████ | 9/10 [02:15<00:13, 13.38s/it, test_acc=0.94]100%|██████████| 10/10 [02:15<00:00, 13.38s/it, test_acc=0.94]100%|██████████| 10/10 [02:15<00:00, 13.54s/it, test_acc=0.94]
+Val Mean Accuracy: 91.22 +/- 0.02
+Test Mean Accuracy: 94.01 +/- 0.03
+[Time] evaluate: 150.80 s
+Peak CPU Memory: 6076.27 MB
+Peak GPU Memory: 1140.36 MB

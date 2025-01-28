@@ -1,0 +1,124 @@
+{'T': 1200,
+ 'activation': 'relu',
+ 'agg_alpha': 0.5,
+ 'agg_beta': 0.5,
+ 'agg_gamma': 0.0,
+ 'aggpreprocess': False,
+ 'alpha': 0.1,
+ 'attack': None,
+ 'batch_adj': 1,
+ 'beta': 0,
+ 'checkpoints': [-1, 39, 79, 119, 159, 199, 239, 279, 319, 359, 399],
+ 'clustering_method': 'kmeans',
+ 'coarsen_strategy': 'greedy',
+ 'condense_model': 'GCN',
+ 'coreset_epochs': 1000,
+ 'dataset': 'ogbn-products',
+ 'device': 'cuda:0',
+ 'dis_metric': 'ours',
+ 'dm': False,
+ 'dropout': 0.5,
+ 'eigen_k': 60,
+ 'epochs': 400,
+ 'eval_epochs': 300,
+ 'eval_interval': 40,
+ 'eval_loss': 'CE',
+ 'eval_model': 'GCN',
+ 'eval_wd': 0.0005,
+ 'eval_whole': False,
+ 'evolve': False,
+ 'evolve_time': 5,
+ 'expert_epochs': 1900,
+ 'feat_alpha': 10,
+ 'final_eval_model': 'GCN',
+ 'fuzziness': 1.0,
+ 'gamma': 0.5,
+ 'gm': False,
+ 'gpu_id': 0,
+ 'hidden': 256,
+ 'init': 'random',
+ 'inner_loop': 0,
+ 'label_kld': False,
+ 'lam': 0.85,
+ 'load_path': '../../data',
+ 'logger': <Logger graphslim.config (INFO)>,
+ 'lr': 0.01,
+ 'lr_adj': 0.0001,
+ 'lr_coreset': 0.01,
+ 'lr_eigenvec': 0.01,
+ 'lr_feat': 0.03,
+ 'lr_student': 0.1,
+ 'lr_teacher': 1,
+ 'lr_y': 0.001,
+ 'max_start_epoch': 350,
+ 'max_start_epoch_s': 200,
+ 'method': 'geom',
+ 'metric': <function accuracy at 0x152ee91178b0>,
+ 'min_start_epoch': 0,
+ 'mom_teacher': 0,
+ 'mx_size': 100,
+ 'nlayers': 2,
+ 'no_buff': False,
+ 'ntrans': 1,
+ 'num_experts': 200,
+ 'optim': 'SGD',
+ 'optim_lr': 1,
+ 'outer_loop': 10,
+ 'pre_norm': True,
+ 'ptb_r': 0.25,
+ 'ratio': 0.8,
+ 'reduction_rate': 0.001,
+ 'run_eval': 10,
+ 'run_inter_eval': 10,
+ 'run_reduction': 3,
+ 'save_path': '../checkpoints',
+ 'scheduler': 'root',
+ 'seed': 1,
+ 'setting': 'trans',
+ 'si': '1',
+ 'smoothness_alpha': 0.1,
+ 'soft_label': 1,
+ 'softclass': False,
+ 'split': 'fixed',
+ 'syn_steps': 2100,
+ 'teacher_epochs': 2400,
+ 'threshold': 0.0,
+ 'tmp': 1.0,
+ 'ts': 4,
+ 'verbose': False,
+ 'wd_teacher': 0,
+ 'weight_decay': 0.0,
+ 'with_bn': False,
+ 'with_structure': 1}
+Loading data from splits: ../checkpoints/evolve/ogbn-products/split_1
+train nodes num: 196615
+val nodes num: 39323
+test nodes num: 2213091
+total nodes num: 2449029
+train_nodes num in split: 39327
+val_nodes num in split: 39323
+test_nodes num in split: 2213091
+[Time] get_data: 66.37 s
+target reduced size:39
+actual reduced size:43
+adj_syn: (43, 43) feat_syn: torch.Size([43, 100])
+=================Begin buffer===============
+  0%|          | 0/20 [00:00<?, ?it/s]  5%|▌         | 1/20 [21:09<6:41:59, 1269.46s/it] 10%|█         | 2/20 [42:17<6:20:40, 1268.89s/it] 15%|█▌        | 3/20 [1:03:26<5:59:28, 1268.71s/it] 20%|██        | 4/20 [1:24:34<5:38:18, 1268.63s/it] 25%|██▌       | 5/20 [1:45:43<5:17:08, 1268.58s/it] 30%|███       | 6/20 [2:06:51<4:55:59, 1268.55s/it] 35%|███▌      | 7/20 [2:28:01<4:34:56, 1268.96s/it] 40%|████      | 8/20 [2:49:10<4:13:45, 1268.83s/it] 45%|████▌     | 9/20 [3:10:18<3:52:35, 1268.72s/it] 50%|█████     | 10/20 [3:31:27<3:31:28, 1268.83s/it] 55%|█████▌    | 11/20 [3:52:37<3:10:21, 1269.05s/it] 60%|██████    | 12/20 [4:13:45<2:49:11, 1268.89s/it] 65%|██████▌   | 13/20 [4:34:54<2:28:01, 1268.75s/it] 70%|███████   | 14/20 [4:56:02<2:06:51, 1268.66s/it] 75%|███████▌  | 15/20 [5:17:11<1:45:42, 1268.60s/it] 80%|████████  | 16/20 [5:38:19<1:24:34, 1268.55s/it] 85%|████████▌ | 17/20 [5:59:28<1:03:25, 1268.52s/it] 90%|█████████ | 18/20 [6:20:37<42:17, 1268.88s/it]   95%|█████████▌| 19/20 [6:41:46<21:08, 1268.77s/it]100%|██████████| 20/20 [7:02:55<00:00, 1268.87s/it]100%|██████████| 20/20 [7:02:55<00:00, 1268.77s/it]
+Saved ../checkpoints/reduced_graph/random/si1/adj_ogbn-products_0.001_1.pt
+Saving ../geom_buffer/ogbn-products_None_0.25_1/replay_buffer_0.pt
+Saving ../geom_buffer/ogbn-products_None_0.25_1/replay_buffer_1.pt
+=================Finish buffer===============
+selected nodes: 43
+induced edges: 0
+Function Time: 1.0148173361085355 s
+Original graph:181.67 Mb  Condensed graph:0.02 Mb
+  0%|          | 0/400 [00:00<?, ?it/s]  0%|          | 1/400 [00:03<24:38,  3.70s/it]  0%|          | 2/400 [00:07<24:33,  3.70s/it]  1%|          | 3/400 [00:11<24:18,  3.67s/it]  1%|          | 4/400 [00:14<24:08,  3.66s/it]  1%|▏         | 5/400 [00:18<24:05,  3.66s/it]  2%|▏         | 6/400 [00:22<24:03,  3.66s/it]  2%|▏         | 7/400 [00:25<24:01,  3.67s/it]  2%|▏         | 8/400 [00:29<23:59,  3.67s/it]  2%|▏         | 9/400 [00:36<31:55,  4.90s/it]  2%|▎         | 10/400 [00:42<33:53,  5.21s/it]  3%|▎         | 11/400 [00:46<30:46,  4.75s/it]  3%|▎         | 12/400 [00:50<28:49,  4.46s/it]  3%|▎         | 13/400 [00:54<27:22,  4.24s/it]  4%|▎         | 14/400 [00:57<26:17,  4.09s/it]  4%|▍         | 15/400 [01:01<25:32,  3.98s/it]  4%|▍         | 16/400 [01:05<24:55,  3.89s/it]  4%|▍         | 17/400 [01:08<24:29,  3.84s/it]  4%|▍         | 18/400 [01:12<24:10,  3.80s/it]  5%|▍         | 19/400 [01:16<23:57,  3.77s/it]  5%|▌         | 20/400 [01:21<26:02,  4.11s/it]  5%|▌         | 21/400 [01:25<25:16,  4.00s/it]  6%|▌         | 22/400 [01:28<24:44,  3.93s/it]  6%|▌         | 23/400 [01:32<24:23,  3.88s/it]  6%|▌         | 24/400 [01:36<24:00,  3.83s/it]  6%|▋         | 25/400 [01:40<23:51,  3.82s/it]  6%|▋         | 26/400 [01:43<23:38,  3.79s/it]  7%|▋         | 27/400 [01:47<23:27,  3.77s/it]  7%|▋         | 28/400 [01:51<23:33,  3.80s/it]  7%|▋         | 29/400 [01:55<23:24,  3.79s/it]  8%|▊         | 30/400 [02:00<25:41,  4.17s/it]  8%|▊         | 31/400 [02:04<24:58,  4.06s/it]  8%|▊         | 32/400 [02:07<24:17,  3.96s/it]  8%|▊         | 33/400 [02:11<23:49,  3.90s/it]  8%|▊         | 34/400 [02:15<23:27,  3.85s/it]  9%|▉         | 35/400 [02:18<23:11,  3.81s/it]  9%|▉         | 36/400 [02:22<23:05,  3.81s/it]  9%|▉         | 37/400 [02:26<22:53,  3.78s/it] 10%|▉         | 38/400 [02:30<22:45,  3.77s/it] 10%|▉         | 39/400 [02:33<22:39,  3.77s/it]
+Val:  45.10 +/- 1.14
+Test: 34.20 +/- 1.22
+Saved ../checkpoints/reduced_graph/geom/si1/adj_ogbn-products_0.001_1.pt
+ 10%|█         | 40/400 [45:10<76:56:44, 769.46s/it] 10%|█         | 41/400 [45:13<53:49:40, 539.78s/it] 10%|█         | 42/400 [45:17<37:41:07, 378.96s/it] 10%|█         | 42/400 [45:21<6:26:35, 64.79s/it]  
+[Time] reduce: 28191.05 s
+Peak CPU Memory: 20256.96 MB
+Peak GPU Memory: 18733.43 MB
+Evaluating reduced data using GCN
+  0%|          | 0/10 [00:00<?, ?it/s]  0%|          | 0/10 [04:14<?, ?it/s, test_acc=0.347] 10%|█         | 1/10 [04:14<38:11, 254.59s/it, test_acc=0.347] 10%|█         | 1/10 [08:29<38:11, 254.59s/it, test_acc=0.35]  20%|██        | 2/10 [08:29<33:58, 254.78s/it, test_acc=0.35]
