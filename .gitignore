@@ -1,0 +1,7 @@
+/.idea/
+/graphslim.egg-info/
+*.log
+*.out
+checkpoints/
+sfgc_buffer/
+geom_buffer/
