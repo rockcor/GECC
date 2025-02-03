@@ -88,6 +88,7 @@ def method_config(args):
 @click.option("--agg_beta", default=0.9, show_default=True)
 @click.option("--agg_gamma", default=0.0, show_default=True)
 @click.option("--fuzziness", default=1.0, show_default=True)
+@click.option("--rep_fuzz", default=20, show_default=True)
 @click.option( "--si", default="1", show_default=True, help="split_id")
 @click.option( "--evolve", is_flag=True, show_default=True, help="if evolve")  
 @click.option( "--agg", is_flag=True, show_default=True, help="if agg")  
@@ -204,6 +205,7 @@ def cli(ctx, **kwargs):
     else:
         # if gpu_id=-1, use cpu
         args.device = 'cpu'
+    args.save_path = os.path.join(args.save_path, args.si)
     path = args.save_path
     # for benchmark, we need unified settings and reduce flexibility of args
     args = method_config(args)

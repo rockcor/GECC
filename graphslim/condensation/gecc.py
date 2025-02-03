@@ -637,10 +637,16 @@ def perform_balance_evolve_clusteringjk(
                 center_shift = (new_centers - centers).pow(2).sum().sqrt().item()
                 centers = new_centers
                 if center_shift < epsilon:
+                    # Compute final objective score: sum of squared distances of points to their centroids
+                    final_obj = dist.min(dim=1)[0].sum().item()
                     print(f"K-Means converged at iteration {iteration}")
+                    print(f"K-Means final objective score: {final_obj}")
                     break
             else:
+                # If reached max_iters without full convergence, compute objective score
+                final_obj = dist.min(dim=1)[0].sum().item()
                 print(f"K-Means reached maximum iterations ({max_iters}) without full convergence.")
+                print(f"K-Means final objective score: {final_obj}")
             return centers  # torch.Tensor of shape [n_c, d]
 
         else:
@@ -674,7 +680,7 @@ def perform_balance_evolve_clusteringjk(
                 init_u /= init_u.sum(axis=0, keepdims=True)
 
             # Use multiple restarts and choose the best clustering outcome.
-            rep_runs = 20
+            rep_runs = args.rep_fuzz
             best_obj = np.inf
             best_cntr = None
 

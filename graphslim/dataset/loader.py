@@ -381,18 +381,20 @@ class DataGraphSAINT:
         import gdown
         #dataset = dataset.replace('-', '_')
         dataset_str = root + '/' + dataset + '/raw/'
-        if not osp.exists(dataset_str):
+        if not osp.exists(dataset_str): 
             os.makedirs(dataset_str)
             print('Downloading dataset')
-            url = 'https://drive.google.com/drive/folders/1VDobXR5KqKoov6WhYXFMwH4rN0FMnVOa'  # Change this to your actual file ID
-            downloaded_folder=gdown.download_folder(url=url, output=dataset_str, quiet=False)
+            url = 'https://drive.google.com/drive/folders/1VDobXR5KqKoov6WhYXFMwH4rN0FMnVOa'  # Change this to your actual folder URL
+            downloaded_folder = gdown.download_folder(url=url, output=dataset_str, quiet=False)
             if downloaded_folder and osp.isdir(downloaded_folder):
-                for filename in os.listdir(downloaded_folder):
-                    file_path = osp.join(downloaded_folder, filename)
-                    shutil.move(file_path, dataset_str)
-
+                # Recursively move all files from downloaded_folder (and any nested directories) to dataset_str
+                for root, dirs, files in os.walk(downloaded_folder):
+                    for file in files:
+                        src_file = osp.join(root, file)
+                        dst_file = osp.join(dataset_str, file)
+                        print(f"Moving {src_file} to {dst_file}")
+                        shutil.move(src_file, dst_file)
                 shutil.rmtree(downloaded_folder)
-
         #  if dataset == 'ogbn_arxiv':
         self.adj_full = sp.load_npz(dataset_str + 'adj_full.npz')
         self.adj_full = self.adj_full + self.adj_full.T

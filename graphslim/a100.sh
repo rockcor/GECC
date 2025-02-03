@@ -1,62 +1,60 @@
-#!/bin/bash --login
-#SBATCH --time=8:00:00  # Wall clock time
-#SBATCH --nodes=1
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=8
-#SBATCH --gres=gpu:a100:1
-#SBATCH --mem=80G
-#SBATCH --job-name=hyperparam_tuning
-#SBATCH --account=wang-compbio
+#!/bin/bash
+#SBATCH --time=12:00:00
+#SBATCH --gpus=1
+#SBATCH --mem=32G
+#SBATCH --account=a100v100
+#SBATCH --output=./slurm_log/%x_%j.out   # SLURM output log: %x = job name, %j = job id
 
-# Initialize your Conda environment
-export PATH="/mnt/home/yangji73/anaconda3/bin:$PATH"
+
+# Initialize and activate Conda environment
+conda init bash >/dev/null 2>&1
 source ~/.bashrc
-conda activate pygc
+conda activate pygdgl
 
-echo '==== Start Running ===='
+echo "==== Start Running ===="
 
-# Positional arguments from sbatch
-DATASET=$1      # Dataset name
-SPLIT_IDX=$2    # SI index
-EWD=$3          # eval_wd
-FUZZINESS=$4    # fuzziness
-ALPHA=$5        # agg_alpha
-BETA=$6         # agg_beta
-GAMMA=$7        # agg_gamma
-LR=$8           # learning rate
-EPOCHS=$9       # eval_epochs
+# Retrieve positional arguments:
+#   $1: DATASET
+#   $2: SI (split indices, e.g. "1" or "1+2+3+4+5")
+#   $3: EVAL_WD (evaluation weight decay)
+#   $4: FUZZINESS
+#   $5: REP_FUZZ (replication factor for fuzzy clustering)
+#   $6: ALPHA (agg_alpha)
+#   $7: BETA (agg_beta)
+#   $8: GAMMA (agg_gamma)
+#   $9: LR (learning rate)
+#   ${10}: EPOCHS (evaluation epochs)
+DATASET=$1
+SI=$2
+EVAL_WD=$3
+FUZZINESS=$4
+REP_FUZZ=$5
+ALPHA=$6
+BETA=$7
+GAMMA=$8
+LR=$9
+EPOCHS=${10}
 
-# Define where logs go
-LOG_DIR="/mnt/scratch/yangji73/gsb/janlogs/hyperparam_tuning/${DATASET}_si${SPLIT_IDX}"
+# Define log directory and file; adjust the path as needed.
+LOG_DIR="/scratch/sgong36/hyperparam_tuning/${DATASET}_si${SI}"
 mkdir -p "$LOG_DIR"
+LOG_FILE="${LOG_DIR}/log_fuzz${FUZZINESS}_rep${REP_FUZZ}_a${ALPHA}_b${BETA}_g${GAMMA}_ewd${EVAL_WD}_lr${LR}_ep${EPOCHS}.log"
 
-# Log file for this hyperparameter setting
-log_file="${LOG_DIR}/log_fuzz${FUZZINESS}_a${ALPHA}_b${BETA}_g${GAMMA}_lr${LR}_ep${EPOCHS}.log"
 
-# Skip if we see a sign of successful completion
-if [ -f "$log_file" ]; then
-  if grep -q "+/-" "$log_file"; then
-    echo "Skipping: Completed fuzziness=$FUZZINESS alpha=$ALPHA beta=$BETA gamma=$GAMMA lr=$LR epochs=$EPOCHS"
-    exit 0
-  else
-    echo "Resuming: Incomplete fuzziness=$FUZZINESS alpha=$ALPHA beta=$BETA gamma=$GAMMA lr=$LR epochs=$EPOCHS"
-  fi
-else
-  echo "Starting: fuzziness=$FUZZINESS alpha=$ALPHA beta=$BETA gamma=$GAMMA lr=$LR epochs=$EPOCHS"
-fi
-
-# Run the training script
+# Run the training script and redirect all output to the log file.
 python train_split.py \
   -M gecc \
   --fuzziness "$FUZZINESS" \
+  --rep_fuzz "$REP_FUZZ" \
   --agg_alpha "$ALPHA" \
   --agg_beta "$BETA" \
   --agg_gamma "$GAMMA" \
-  --si "$SPLIT_IDX" \
+  --si "$SI" \
   -D "$DATASET" \
-  --eval_wd "$EWD" \
+  --eval_wd "$EVAL_WD" \
   --lr "$LR" \
   --eval_epochs "$EPOCHS" \
-  >"$log_file" 2>&1
+  > "$LOG_FILE" 2>&1
 
-echo '==== Finished Running ===='
+echo "==== Finished Running ===="
+
