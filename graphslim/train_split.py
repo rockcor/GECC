@@ -20,8 +20,8 @@ from graphslim.utils import to_camel_case, seed_everything
 if __name__ == "__main__":
     args = get_args()
     start_time = time.time()
-    torch.cuda.reset_peak_memory_stats()
-    start_cpu = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    #  torch.cuda.reset_peak_memory_stats()
+    #  start_cpu = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 
     seed_everything(args.seed)
     graph = get_split(args, args.si)
@@ -94,19 +94,16 @@ if __name__ == "__main__":
     reduced_graph = agent.reduce(graph, verbose=args.verbose)
     print(f"[Time] reduce: {time.time() - start_time:.2f} s")
     start_time = time.time()
-    # (2) Check peak CPU usage so far
-    peak_cpu_kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    # On Linux, ru_maxrss is in KB. On macOS, it's in bytes. Adjust if needed:
-    peak_cpu_mb = peak_cpu_kb / 1024.0  # Linux
-    # peak_cpu_mb = peak_cpu_kb / (1024.0 * 1024.0)  # macOS, if needed
-
-    # (3) Check the peak GPU memory used (in bytes); convert to MB
-    peak_gpu_bytes = torch.cuda.max_memory_allocated()
-    peak_gpu_mb = peak_gpu_bytes / (1024.0 * 1024.0)
-
-    # Print or log these values as desired
-    print(f"Peak CPU Memory: {peak_cpu_mb:.2f} MB")
-    print(f"Peak GPU Memory: {peak_gpu_mb:.2f} MB")
+   # (2) Check peak CPU usage so far
+    #  peak_cpu_kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    #  peak_cpu_mb = peak_cpu_kb / 1024.0  # Linux
+    #  peak_cpu_mb = peak_cpu_kb / (1024.0 * 1024.0)  # macOS, if needed
+#
+    #  peak_gpu_bytes = torch.cuda.max_memory_allocated()
+    #  peak_gpu_mb = peak_gpu_bytes / (1024.0 * 1024.0)
+#
+    #  print(f"Peak CPU Memory: {peak_cpu_mb:.2f} MB")
+    #  print(f"Peak GPU Memory: {peak_gpu_mb:.2f} MB")
 
     if args.method in [
         "variation_edges",

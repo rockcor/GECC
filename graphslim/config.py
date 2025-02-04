@@ -46,7 +46,6 @@ def setting_config(args):
         'ogbn-products': 0.001,
         'yelp': 0.001,
         'amazon': 0.002,
-        'pubmed': 0.1
     }
     if args.reduction_rate == -1:
         args.reduction_rate = representative_r[args.dataset]

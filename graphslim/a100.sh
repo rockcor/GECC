@@ -2,7 +2,7 @@
 #SBATCH --time=12:00:00
 #SBATCH --gpus=1
 #SBATCH --mem=32G
-#SBATCH --account=a100v100
+#SBATCH --account=
 #SBATCH --output=./slurm_log/%x_%j.out   # SLURM output log: %x = job name, %j = job id
 
 

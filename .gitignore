@@ -2,6 +2,7 @@
 /graphslim.egg-info/
 *.log
 *.out
-checkpoints/
+checkpoints/*
+!checkpoints/evolve_dataset/
 sfgc_buffer/
 geom_buffer/
