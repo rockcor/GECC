@@ -1,225 +1,49 @@
-# GraphSlim
+# GECC: Scalable Graph Condensation with Evolving Capabilities
 
-[![Documentation](https://img.shields.io/badge/docs-latest-brightgreen.svg?style=flat)](https://graphslim.readthedocs.io/en/latest/?badge=latest)
-**[Documentation](https://graphslim.readthedocs.io/en/latest/?badge=latest)** |
-**[Benchmark Paper](https://arxiv.org/abs/2406.16715)** |
-**[Benchmark Scripts](https://github.com/Emory-Melody/GraphSlim/tree/main/benchmark)** |
-**[Survey Paper](https://arxiv.org/pdf/2402.03358)** |
-**[Paper Collection](https://github.com/Emory-Melody/awesome-graph-reduction)** |
-**[Web Interface](https://graphslim-vis.streamlit.app/)** 
-
-**[Online Demo](https://colab.research.google.com/drive/1LLG9PYOPnmLCAr0ow0ogRYI8DvLGPk7d?usp=sharing)**
-
-# Features
-
-GraphSlim is a PyTorch library for graph reduction. It takes graph of PyG format as input and outputs a reduced graph
-preserving **properties or performance** of the original graph.
-
-* Covering representative methods of all 3 graph reduction strategies: Sparsification, Coarsening and Condensation.
-* Different reduction strategies can be easily combined in one run.
-* Unified evaluation tools including Grid Search and NAS.
-* Support evasion and poisoning attacks on the input graph by DeepRobust.
-
-# Guidance
-
-* Please first prepare the environments.
-* If you are new to GraphSlim, we highly suggest you first run the examples in the `examples` folder.
-* If you have any questions or suggestions regarding this library, feel free to create an
-  issue [here](https://github.com/Emory-Melody/GraphSlim/issues). We will reply as soon as possible :)
+# Abstract
+Graph data has become a pivotal modality due to its unique ability to model relational datasets. However, real-world graph data continues to grow exponentially, resulting in a quadratic increase in the complexity of graph algorithms as graph sizes expand. Besides, although graph condensation (GC) methods have been proposed to address these scalability issues, existing approaches often treat the training set as static, overlooking the evolving nature of real-world graph data. This limitation leads to inefficiencies when condensing growing training sets.
+In this paper, we introduce GECC (Graph Evolving Clustering Condensation), a scalable graph condensation method designed to handle large-scale and evolving graph data. GECC employs a clear and efficient approach by performing class-wise clustering on aggregated features. It inherits clustering centroids as the graph expands, thereby attaining an evolving capability. This methodology is supported by robust theoretical foundations and demonstrates superior empirical performance. Comprehensive experiments show that GECC achieves over 99\% of the performance of state-of-the-art graph condensation methods while delivering an impressive 1000× speedup on large datasets.
 
 # Prepare Environments
 
 ## CUDA and PyTorch
 Check [torch previous versions](https://pytorch.org/get-started/previous-versions/).
-We test  this repo  in  `torch 1.13.1`  and `torch  2.1.2` with `CUDA 12.4`.
+We test this repo  in  `torch 1.12.1`  with `CUDA 11.6` and `torch 2.4.0` with `CUDA 12.1`.
 
 ## Install from requirements
-
-Please choose from `requirements_torch1+.txt (for torch 1.\*)` and `requirements.txt (for torch2.*)` at your convenience.
-
-<!--# Download Datasets
+`pip install -r requirements.txt`
+# Download Datasets
 
 For cora, citeseer, flickr and reddit (reddit2 in pyg), the pyg code will directly download them.
 For arxiv, we use the datasets provided by [GraphSAINT](https://github.com/GraphSAINT/GraphSAINT). 
 Our code will automatically download all datasets.
 
-The default path of datasets is `../../data`.-->
+The default path of datasets is `../../data`.
 
-## Install from pip
+# Reproduce
+`cd graphlim`  
+> Add any auguments to `bash run_<dataset>_evolve.sh` to reproduce non-evole setting results.
 
-```shell
-# choose one version from https://data.pyg.org/whl/ based on your environment
-pip install torch_scatter torch_sparse -f https://data.pyg.org/whl/torch-${TORCH}+${CUDA}.html
-pip install graphslim
-```
 
-## Recommended way to download 'torch_sparse' and `torch_scatter`
+For small datasets
 
-It's usually faster and easy to download from .whl file. See details in `install_torch_sparse.sh`
+`bash run_cora_evolve.sh && bash run_cora_evolve.sh 1`
 
-# Examples
+`bash run_citeseer_evolve.sh && bash run_citeseer_evolve.sh 1`
 
-```
-python examples/train_coreset.py
-python examples/train_coarsen.py
-python examples/train_gcond.py
-```
+`bash run_pubmed_evolve.sh && bash run_pubmed_evolve.sh 1`
 
-See more examples in **[Benchmark Scripts](https://github.com/Emory-Melody/GraphSlim/tree/main/benchmark)**.
+For large datasets
 
-# Use As Project
+`bash run_flickr_evolve.sh && bash run_flickr_evolve.sh 1`
 
-```shell
-cd graphslim
-python train_all.py -xxx xx
-```
+`bash run_ogbn-arxiv_evolve.sh && bash run_ogbn-arxiv_evolve.sh 1`
 
-Run `python configs.py --help` to get all command line options.
+`bash run_ogbn-products_evolve.sh && bash run_ogbn-products_evolve.sh 1`
 
-```shell
-Options:
-  -D, --dataset TEXT              [default: cora]
-  -G, --gpu_id INTEGER            gpu id start from 0, -1 means cpu  [default:
-                                  0]
-  --setting [trans|ind]           transductive or inductive setting
-  --split TEXT                    only support public split now, do not change
-                                  it  [default: fixed]
-  --run_reduction INTEGER         repeat times of reduction  [default: 3]
-  --run_eval INTEGER              repeat times of final evaluations  [default:
-                                  10]
-  --run_inter_eval INTEGER        repeat times of intermediate evaluations
-                                  [default: 5]
-  --eval_interval INTEGER         [default: 100]
-  -H, --hidden INTEGER            [default: 256]
-  --eval_epochs, --ee INTEGER     [default: 300]
-  --eval_model, --em [GCN|GAT|SGC|APPNP|Cheby|GraphSage|GAT|SGFormer]
-                                  [default: GCN]
-  --condense_model [GCN|GAT|SGC|APPNP|Cheby|GraphSage|GAT]
-                                  [default: SGC]
-  -E, --epochs INTEGER            number of reduction epochs  [default: 1000]
-  --lr FLOAT                      [default: 0.01]
-  --weight_decay, --wd INTEGER    [default: 0]
-  --pre_norm BOOLEAN              pre-normalize features, forced true for
-                                  arxiv, flickr and reddit  [default: True]
-  --outer_loop INTEGER            [default: 10]
-  --inner_loop INTEGER            [default: 1]
-  -R, --reduction_rate FLOAT      -1 means use representative reduction rate;
-                                  reduction rate of training set, defined as
-                                  (number of nodes in small graph)/(number of
-                                  nodes in original graph)  [default: -1.0]
-  -S, --seed INTEGER              Random seed  [default: 1]
-  --nlayers INTEGER               number of GNN layers of condensed model
-                                  [default: 2]
-  -V, --verbose
-  --init [variation_neighborhoods|variation_edges|variation_cliques|heavy_edge|algebraic_JC|affinity_GS|kron|vng|clustering|averaging|cent_d|cent_p|kcenter|herding|random]
-                                  features initialization methods
-  -M, --method [variation_neighborhoods|variation_edges|variation_cliques|heavy_edge|algebraic_JC|affinity_GS|kron|vng|clustering|averaging|gcond|doscond|gcondx|doscondx|sfgc|msgc|disco|sgdd|gcsntk|geom|cent_d|cent_p|kcenter|herding|random]
-                                  [default: kcenter]
-  --activation [sigmoid|tanh|relu|linear|softplus|leakyrelu|relu6|elu]
-                                  activation function when do NAS  [default:
-                                  relu]
-  -A, --attack [random_adj|metattack|random_feat]
-                                  corruption method
-  -P, --ptb_r FLOAT               perturbation rate for corruptions  [default:
-                                  0.25]
-  --aggpreprocess                 use aggregation for coreset methods
-  --dis_metric TEXT               distance metric for all condensation
-                                  methods,ours means metric used in GCond
-                                  paper  [default: ours]
-  --lr_adj FLOAT                  [default: 0.0001]
-  --lr_feat FLOAT                 [default: 0.0001]
-  --threshold INTEGER             sparsificaiton threshold before evaluation
-                                  [default: 0]
-  --dropout FLOAT                 [default: 0.0]
-  --ntrans INTEGER                number of transformations in SGC and APPNP
-                                  [default: 1]
-  --with_bn
-  --no_buff                       skip the buffer generation and use existing
-                                  in geom,sfgc
-  --batch_adj INTEGER             batch size for msgc  [default: 1]
-  --alpha FLOAT                   for appnp  [default: 0.1]
-  --mx_size INTEGER               for gcsntk methods, avoid SVD error
-                                  [default: 100]
-  --save_path, --sp TEXT          save path for synthetic graph  [default:
-                                  ../checkpoints]
-  -W, --eval_whole                if run on whole graph
-  --help                          Show this message and exit.
-```
+`bash run_reddit_evolve.sh && bash run_reddit_evolve.sh 1`
 
-# Use As Package
 
-```python
-from graphslim.dataset import *
-from graphslim.evaluation import *
-from graphslim.condensation import GCond
-from graphslim.config import cli
-
-args = cli(standalone_mode=False)
-# customize args here
-args.reduction_rate = 0.5
-args.device = 'cuda:0'
-# add more args.<main_args/dataset_args> here
-graph = get_dataset('cora', args=args)
-# To reproduce the benchmark, use our args and graph class
-# To use your own args and graph format, please ensure the args and graph class has the required attributes
-# create an agent of one reduction algorithm
-# add more args.<agent_args> here
-agent = GCond(setting='trans', data=graph, args=args)
-# reduce the graph 
-reduced_graph = agent.reduce(graph, verbose=True)
-# create an evaluator
-# add more args.<evaluator_args> here
-evaluator = Evaluator(args)
-# evaluate the reduced graph on a GNN model
-res_mean, res_std = evaluator.evaluate(reduced_graph, model_type='GCN')
-```
-
-All parameters can be divided into
-
-```shell
-<main_args>: dataset, method, setting, reduction_rate, seed, aggpreprocess, eval_whole, run_reduction
-<attack_args>: attack, ptb_r
-<dataset_args>: pre_norm, save_path, split, threshold
-<agent_args>: init, eval_interval, eval_epochs, eval_model, condense_model, epochs, lr, weight_decay, outer_loop, inner_loop, nlayers, method, activation, dropout, ntrans, with_bn, no_buff, batch_adj, alpha, mx_size, dis_metric, lr_adj, lr_feat
-<evaluator_args>: final_eval_model, eval_epochs, lr, weight_decay
-```
-
-See more details
-in [![Documentation](https://img.shields.io/badge/docs-latest-brightgreen.svg?style=flat)](https://graphslim.readthedocs.io/en/latest/?badge=latest)
-
-# Customization
-
-* To implement a new reduction algorithm, you need to create a new class in `sparsification` or `coarsening`
-  or `condensation` and inherit the `Base` class.
-* To implement a new dataset, you need to create a new class in `dataset/loader.py` and inherit the `TransAndInd` class.
-* To implement a new evaluation metric, you need to create a new function in `evaluation/eval_agent.py`.
-* To implement a new GNN model, you need to create a new class in `models` and inherit the `Base` class.
-* To customize sparsification before evaluation, please modify the function `sparsify` in `evaluation/utils.py`.
-
-# Web Interface
-
-Our [web application](https://graphslim-vis.streamlit.app/) is deployed online using [streamlit](https://streamlit.io/).
-But it also can be initiated using:
-
-```bash
-cd interface
-python -m streamlit run vis_graphslim.py
-```
-
-to activate the interface. Please satisfy the dependency in [interface/requirements.txt](interface/requirements.txt).
-
-# TODO
-
-- [ ] Add sparsification algorithms like Spanner
-- [ ] Add latest condensation methods
-- [ ] Support more datasets
-- [ ] Present full results in a website
-
-# Limitations
-
-* The GEOM and SFGC are not fully implemented in the current version due to disk space limit. We set the number of
-  experts to 20 currently. If you have over 100GB disk space, you can set the number of experts to 1000 to reproduce the
-  If you have over 100GB disk space, you can set the number of experts to 200 to reproduce the results in the paper.
 
 # Acknowledgement
 
