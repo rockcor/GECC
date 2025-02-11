@@ -1,7 +1,7 @@
 import os
 import sys
 from graphslim.dataset.convertor import *
-from graphslim.utils import is_sparse_tensor
+from graphslim.utils import is_sparse_tensor, mask_to_index
 import logging
 
 
@@ -12,7 +12,7 @@ def sparsify(model_type, adj_syn, args, verbose=False):
     This function modifies the adjacency matrix to make it sparser according to the model type and method specified.
     For specific methods and datasets, it adjusts the threshold used for sparsification.
 
-    Parametersm
+    Parameters
     ----------
     model_type : str
         The type of model used, which determines the sparsification strategy. Can be 'MLP', 'GAT', or other.
@@ -30,23 +30,23 @@ def sparsify(model_type, adj_syn, args, verbose=False):
         The sparsified adjacency matrix.
     """
     threshold = 0
-    if model_type == 'MLP':
+    if model_type == "MLP":
         adj_syn = adj_syn - adj_syn
         torch.diagonal(adj_syn).fill_(1)
-    elif model_type == 'GAT':
-        if args.method in ['gcond', 'doscond']:
-            if args.dataset in ['cora', 'citeseer']:
+    elif model_type == "GAT":
+        if args.method in ["gcond", "doscond"]:
+            if args.dataset in ["cora", "citeseer"]:
                 threshold = 0.5  # Make the graph sparser as GAT does not work well on dense graph
             else:
                 threshold = 0.1
-        elif args.method in ['msgc']:
+        elif args.method in ["msgc"]:
             threshold = args.threshold
         else:
             threshold = 0.5
     else:
-        if args.method in ['gcond', 'doscond']:
+        if args.method in ["gcond", "doscond"]:
             threshold = args.threshold
-        elif args.method in ['msgc']:
+        elif args.method in ["msgc"]:
             threshold = 0
         else:
             threshold = 0
@@ -60,7 +60,10 @@ def sparsify(model_type, adj_syn, args, verbose=False):
     if threshold > 0:
         adj_syn[adj_syn < threshold] = 0
         if verbose:
-            print('Sparsity after truncating:', adj_syn.nonzero().shape[0] / adj_syn.numel())
+            print(
+                "Sparsity after truncating:",
+                adj_syn.nonzero().shape[0] / adj_syn.numel(),
+            )
         # else:
         #     print("structure free methods do not need to truncate the adjacency matrix")
     return adj_syn
@@ -94,14 +97,14 @@ def index2mask(index, size):
     return mask
 
 
-def splits(data, exp='default'):
+def splits(data, exp="default"):
     # customize your split here
-    if hasattr(data, 'y'):
+    if hasattr(data, "y"):
         num_classes = max(data.y) + 1
     else:
         num_classes = max(data.labels_full).item() + 1
     # data.nclass = num_classes
-    if not hasattr(data, 'train_mask'):
+    if not hasattr(data, "train_mask"):
         indices = []
         for i in range(num_classes):
             data.y = data.y.reshape(-1)
@@ -109,19 +112,24 @@ def splits(data, exp='default'):
             index = index[torch.randperm(index.size(0))]
             indices.append(index)
 
-        if exp == 'random':
+        if exp == "random":
             train_index = torch.cat([i[:20] for i in indices], dim=0)
             val_index = torch.cat([i[20:50] for i in indices], dim=0)
             test_index = torch.cat([i[50:] for i in indices], dim=0)
-        elif exp == 'few':
+        elif exp == "few":
             train_index = torch.cat([i[:5] for i in indices], dim=0)
             val_index = torch.cat([i[5:10] for i in indices], dim=0)
             test_index = torch.cat([i[10:] for i in indices], dim=0)
         else:
             # if fixed but no split is provided, use the default 8/1/1 split classwise
-            train_index = torch.cat([i[:int(i.shape[0] * 0.8)] for i in indices], dim=0)
-            val_index = torch.cat([i[int(i.shape[0] * 0.8):int(i.shape[0] * 0.9)] for i in indices], dim=0)
-            test_index = torch.cat([i[int(i.shape[0] * 0.9):] for i in indices], dim=0)
+            train_index = torch.cat(
+                [i[: int(i.shape[0] * 0.8)] for i in indices], dim=0
+            )
+            val_index = torch.cat(
+                [i[int(i.shape[0] * 0.8) : int(i.shape[0] * 0.9)] for i in indices],
+                dim=0,
+            )
+            test_index = torch.cat([i[int(i.shape[0] * 0.9) :] for i in indices], dim=0)
             # raise NotImplementedError('Unknown split type')
         data.train_mask = index2mask(train_index, size=data.num_nodes)
         data.val_mask = index2mask(val_index, size=data.num_nodes)
@@ -133,42 +141,62 @@ def splits(data, exp='default'):
     return data
 
 
-def save_reduced(adj_syn=None, feat_syn=None, labels_syn=None, args=None):
-    save_path = f'{args.save_path}/reduced_graph/{args.method}'
-    if args.attack is not None and args.dataset in ['flickr']:
-        save_path = f'{args.save_path}/corrupt_graph/{args.attack}/reduced_graph/{args.method}'
+def save_reduced(adj_syn=None, feat_syn=None, labels_syn=None, args=None, method=None):
+    if method is None:
+        method = args.method
+    save_path = f"{args.save_path}/reduced_graph/{args.method}"
+    if args.attack is not None and args.dataset in ["flickr"]:
+        save_path = (
+            f"{args.save_path}/corrupt_graph/{args.attack}/reduced_graph/{args.method}"
+        )
     if not os.path.exists(save_path):
         os.makedirs(save_path)
     if adj_syn is not None:
-        torch.save(adj_syn,
-                   f'{save_path}/adj_{args.dataset}_{args.reduction_rate}_{args.seed}.pt')
+        torch.save(
+            adj_syn,
+            f"{save_path}/adj_{args.dataset}_{args.reduction_rate}_{args.seed}.pt",
+        )
     if feat_syn is not None:
-        torch.save(feat_syn,
-                   f'{save_path}/feat_{args.dataset}_{args.reduction_rate}_{args.seed}.pt')
+        torch.save(
+            feat_syn,
+            f"{save_path}/feat_{args.dataset}_{args.reduction_rate}_{args.seed}.pt",
+        )
     if labels_syn is not None:
-        torch.save(labels_syn,
-                   f'{save_path}/label_{args.dataset}_{args.reduction_rate}_{args.seed}.pt')
-    args.logger.info(f"Saved {save_path}/adj_{args.dataset}_{args.reduction_rate}_{args.seed}.pt")
+        torch.save(
+            labels_syn,
+            f"{save_path}/label_{args.dataset}_{args.reduction_rate}_{args.seed}.pt",
+        )
+    args.logger.info(
+        f"Saved {save_path}/adj_{args.dataset}_{args.reduction_rate}_{args.seed}.pt"
+    )
 
 
 def load_reduced(args, data=None):
     flag = 0
-    save_path = f'{args.save_path}/reduced_graph/{args.method}'
-    if args.attack is not None and args.dataset in ['flickr']:
-        save_path = f'{args.save_path}/corrupt_graph/{args.attack}/reduced_graph/{args.method}'
+    save_path = f"{args.save_path}/reduced_graph/{args.method}"
+    if args.attack is not None and args.dataset in ["flickr"]:
+        save_path = (
+            f"{args.save_path}/corrupt_graph/{args.attack}/reduced_graph/{args.method}"
+        )
     try:
         feat_syn = torch.load(
-            f'{save_path}/feat_{args.dataset}_{args.reduction_rate}_{args.seed}.pt', map_location=args.device)
+            f"{save_path}/feat_{args.dataset}_{args.reduction_rate}_{args.seed}.pt",
+            map_location=args.device,
+            weights_only=True
+        )
     except:
         print("find no feat, use original feature matrix instead")
         flag += 1
-        if args.setting == 'trans':
+        if args.setting == "trans":
             feat_syn = data.feat_full
         else:
             feat_syn = data.feat_train
     try:
         labels_syn = torch.load(
-            f'{save_path}/label_{args.dataset}_{args.reduction_rate}_{args.seed}.pt', map_location=args.device)
+            f"{save_path}/label_{args.dataset}_{args.reduction_rate}_{args.seed}.pt",
+            map_location=args.device,
+            weights_only=True
+        )
     except:
         print("find no label, use original label matrix instead")
         flag += 1
@@ -176,7 +204,10 @@ def load_reduced(args, data=None):
 
     try:
         adj_syn = torch.load(
-            f'{save_path}/adj_{args.dataset}_{args.reduction_rate}_{args.seed}.pt', map_location=args.device)
+            f"{save_path}/adj_{args.dataset}_{args.reduction_rate}_{args.seed}.pt",
+            map_location=args.device,
+            weights_only=True
+        )
     except:
         print("find no adj, use identity matrix instead")
         flag += 1
@@ -223,6 +254,8 @@ def get_syn_data(data, args, model_type, verbose=False):
 
     adj_syn = sparsify(model_type, adj_syn, args, verbose=verbose)
     return feat_syn, adj_syn, labels_syn
+
+
 # =============from graphsaint================#
 # import networkx as nx
 # import numpy as np
@@ -499,13 +532,14 @@ def get_syn_data(data, args, model_type, verbose=False):
 #     idx = np.arange(len(feat))
 #     dpr_data = GraphData(adj - adj, feat, labels, idx, idx, idx)
 #     return Dpr2Pyg(dpr_data)
-#====mirage utils====#
+# ====mirage utils====#
 
 from torch_geometric.data import Data, Dataset
 from torch_geometric.loader import DataLoader
 
 import torch
 import pyfpgrowth
+
 
 def disjointed_union(tree_list, class_=None, device=None):
     r"""Computes disjointed union of trees inside tree_list. trees are in
@@ -594,10 +628,13 @@ class myDataset(Dataset):
         super().__init__()
         this.dataset_list = [list(d.values())[0] for d in dataset_list]
         this.dataset_len = max(len(this.dataset_list), dataset_len)
-        this.rng = np.random.RandomState(seed=kwargs.get('seed', 0))
-        freq, data = list(zip(*((d['freq'],d['data']) for d in this.dataset_list)))
-        probs = np.asarray(freq)/np.sum(freq)
-        this.data = [data[this.rng.choice(np.arange(len(data)), p=probs)] for _ in range(this.dataset_len)]
+        this.rng = np.random.RandomState(seed=kwargs.get("seed", 0))
+        freq, data = list(zip(*((d["freq"], d["data"]) for d in this.dataset_list)))
+        probs = np.asarray(freq) / np.sum(freq)
+        this.data = [
+            data[this.rng.choice(np.arange(len(data)), p=probs)]
+            for _ in range(this.dataset_len)
+        ]
         this.dataset_len = len(this.dataset_list)
         this.data = data
 
@@ -614,12 +651,13 @@ def get_dataloader(dataset_classwise, **kwargs):
             dataset_classwise[0] + dataset_classwise[1]
         )  # for now assumes only two classes named 0 and 1 exist
         mydataset = myDataset(dataset, **kwargs)
-        if 'dataset_len' in kwargs:
-            del kwargs['dataset_len']
+        if "dataset_len" in kwargs:
+            del kwargs["dataset_len"]
         dataloader = DataLoader(mydataset, **kwargs)
     else:
         dataloader = DataLoader(dataset_classwise, **kwargs)
     return dataloader
+
 
 # ---------------  PROCESS DATASET (LABELS)  ------------------
 def get_label_maps(dataset):
@@ -669,11 +707,13 @@ def preprocess_dataset(dataset, full_dataset):
     return label_processed_dataset, node_label_map, node_label_map_full
 
 
-def preprocess_dataset_test(dataset, node_label_map, edge_label_map, node_label_map_full):
-    label_processed_dataset = process_labels(dataset, node_label_map, edge_label_map, node_label_map_full)
+def preprocess_dataset_test(
+    dataset, node_label_map, edge_label_map, node_label_map_full
+):
+    label_processed_dataset = process_labels(
+        dataset, node_label_map, edge_label_map, node_label_map_full
+    )
     return label_processed_dataset
-
-
 
 
 # ----------------  PROCESS CANONICAL LABELS  -----------------
@@ -704,7 +744,6 @@ def canonical_label_to_naturals(dataset_labels):
                 mapping[label] = ctr
                 ctr += 1
     return mapping
-
 
 
 # ---------------  COMPUTE FREQUENT PATTERNS  -----------------
@@ -905,6 +944,8 @@ def get_data(
         node_labels=torch.tensor(node_labels),
     )
     return data
+
+
 def get_previous_split(si: str):
     """
     Given si like '1+2+3', return '1+2'.

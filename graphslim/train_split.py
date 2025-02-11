@@ -14,6 +14,7 @@ from graphslim.config import get_args
 from graphslim.dataset.split_tool import get_split
 from graphslim.evaluation import *
 from graphslim.condensation import *
+from graphslim.sparsification import *
 from graphslim.coarsening import *
 from graphslim.utils import to_camel_case, seed_everything
 

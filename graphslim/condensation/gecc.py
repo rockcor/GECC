@@ -1,6 +1,7 @@
 import os
 import torch
 import numpy as np
+from numpy import random
 from torch_geometric.loader import NeighborSampler
 from torch_geometric.utils import to_undirected, subgraph
 from torch_geometric.data import Data
@@ -14,6 +15,11 @@ from graphslim.dataset.utils import save_reduced, load_reduced, get_previous_spl
 import torch.nn.functional as F
 from graphslim.condensation.gcond_base import GCondBase
 import skfuzzy as fuzz
+import concurrent.futures
+from sklearn.metrics import pairwise_distances  # Faster than cdist
+
+
+
 
 
 class GECC(GCondBase):
@@ -181,25 +187,38 @@ class GECC(GCondBase):
         ######################################################
         # Initialize centroids storage
 
-        if args.evolve and args.si !='1':
-            # Attempt to derive the "previous" split index (e.g., from 1+2+3 to 1+2)
+        if args.evolve and args.si != '1':
+            # Attempt to derive the "previous" split index (e.g., from "1+2+3" to "1+2")
             current_si = args.si
-            prev_si = get_previous_split(args.si)
-            if prev_si is not None:
+            prev_si = get_previous_split(args.si)  # Derive the previous split index
+
+            if prev_si:  # If a previous split exists
+                # Update args.save_path to replace current_si with prev_si
+                args.save_path = args.save_path.replace(args.si, prev_si)
+                
+                # Temporarily update args.si and load data for the previous split
                 args.si = prev_si
                 _, pre_feat, pre_labels = load_reduced(args)
 
-                # Build centroids_per_class from the previously reduced data
+                # Build centroids_per_class using data from the previous split
                 print("Using previous centroids")
                 centroids_per_class = {
                     c: pre_feat[pre_labels == c] for c in range(data.nclass)
                 }
+
+                # Restore the current split index and save path
                 args.si = current_si
+                args.save_path = args.save_path.replace(prev_si, current_si)
+            else:
+                # If there's no previous split (e.g., si = "1"), initialize centroids as None
+                print("No previous split found. Initializing centroids as None.")
+                centroids_per_class = {c: None for c in range(data.nclass)}
         else:
-            # If there's no previous split (e.g. si = "1"), nothing to load
-            centroids_per_class = {c: None for c in range(data.nclass)}
-        synthetic_features = []
+            # If evolve is not enabled or si is "1", initialize centroids as None
+            print("Evolve is not enabled or si is '1'. Initializing centroids as None.")
+            centroids_per_class = {c: None for c in range(data.nclass)} 
         synthetic_labels = []
+        synthetic_features = []
 
         for c in range(data.nclass):
             # Extract features for class c
@@ -238,6 +257,8 @@ class GECC(GCondBase):
                 n_c=n_c,
                 epsilon=1e-8,
                 max_iters=300,
+                save_p=False,
+                class_id=c
             )
               
             if updated_centroids_c is None:
@@ -541,6 +562,9 @@ def perform_balance_evolve_clusteringjk(
     n_c: int,  # number of clusters for class c
     epsilon: float = 1e-5,  # Convergence threshold
     max_iters: int = 100,  # Maximum number of iterations
+    save_p = False,
+    class_id=0
+
 ) -> torch.Tensor:
     """
     Incremental Clustering with support for both K-Means and Fuzzy C-Means based on the fuzziness parameter.
@@ -597,7 +621,7 @@ def perform_balance_evolve_clusteringjk(
             if x_syn_c is None:
                 if x_c_current.shape[0] < n_c:
                     raise ValueError(f"Not enough data to pick {n_c} distinct centroids for class {c}.")
-                rand_indices = np.random.permutation(x_c_current.shape[0])[:n_c]
+                rand_indices = random.permutation(x_c_current.shape[0])[:n_c]
                 centers_np = x_c_current[rand_indices].copy()
             else:
                 # Convert previous centroids to NumPy (if they aren’t already)
@@ -647,78 +671,164 @@ def perform_balance_evolve_clusteringjk(
                 final_obj = dist.min(dim=1)[0].sum().item()
                 print(f"K-Means reached maximum iterations ({max_iters}) without full convergence.")
                 print(f"K-Means final objective score: {final_obj}")
-            return centers  # torch.Tensor of shape [n_c, d]
+
+            # ----- Compute Partition Matrix -----
+            # Create a one-hot encoded partition matrix from the assignments
+            partition_matrix = torch.zeros((x_c_torch.size(0), n_c), device=x_c_torch.device)
+            partition_matrix[torch.arange(x_c_torch.size(0)), assignments] = 1
+
+            # Convert the partition matrix to a NumPy array
+            partition_matrix_np = partition_matrix.cpu().numpy()
+
+            # Save the partition matrix as a NumPy file if required
+            if save_p:
+                import numpy as np
+                np.save(f"{args.dataset}_{args.si}_{class_id}_partition_matrix.npy", partition_matrix_np)
 
         else:
-            # Fuzzy C-Means clustering using skfuzzy
-            m = args.fuzziness
-            # Prepare data: skfuzzy expects data as (features, samples)
-            data_T = np.array(x_c_current, dtype=np.float64).T  # shape: (d, n_samples)
-            n_samples = data_T.shape[1]
+            centers = parallel_fuzzy_cmeans(args, x_c_current, n_c=n_c, epsilon=epsilon, max_iters=max_iters, device=args.device, save_p=save_p,class_id=class_id)
+            #  # Fuzzy C-Means clustering using skfuzzy
+            #  m = args.fuzziness
+            #  # Prepare data: skfuzzy expects data as (features, samples)
+            #  data_T = np.array(x_c_current, dtype=np.float64).T  # shape: (d, n_samples)
+            #  n_samples = data_T.shape[1]
+            #  from sklearn.metrics import pairwise_distances
+            #
+            #  def init_membership_from_centers(centers_array, data):
+            #      n_c_local = centers_array.shape[0]
+            #      n_samples_local = data.shape[1]
+            #      dists = pairwise_distances(data.T, centers_array)  # (n_samples, n_clusters)
+            #      dists = np.clip(dists, 1e-10, None)
+            #      power = np.clip(2 / (m - 1), -10, 10)
+            #      inv_dists = np.clip(np.power(dists, -power), 0, 1e10)
+            #      sum_inv_dists = np.sum(inv_dists, axis=0, keepdims=True)
+            #      sum_inv_dists[sum_inv_dists == 0] = 1  # Avoid NaN
+            #      U = inv_dists / sum_inv_dists  # Normalize
+            #      return U.T  # Transpose to match expected output
+            #
+            #
+            #  # If we have previous centroids (centers_np), compute initial membership; otherwise, random init.
+            #  if 'centers_np' in locals():
+            #      init_u = init_membership_from_centers(centers_np, data_T)
+            #  else:
+            #      init_u = np.random.rand(n_c, n_samples)
+            #      init_u /= init_u.sum(axis=0, keepdims=True)
+            #
+            #  # Use multiple restarts and choose the best clustering outcome.
+            #  rep_runs = args.rep_fuzz
+            #  best_obj = np.inf
+            #  best_cntr = None
+            #
+            #  for rep in range(rep_runs):
+            #      current_seed = args.seed + rep
+            #      # For the first run, if we computed an init membership, reuse it; else generate a random one.
+            #      if rep == 0 and 'centers_np' in locals():
+            #          current_init_u = init_u.copy()
+            #      else:
+            #          current_init_u = np.random.rand(n_c, n_samples)
+            #          current_init_u /= current_init_u.sum(axis=0, keepdims=True)
+            #
+            #      cntr, u, u0, d, jm, p, fpc = fuzz.cluster.cmeans(
+            #          data_T,
+            #          c=n_c,
+            #          m=m,
+            #          error=epsilon,
+            #          maxiter=max_iters,
+            #          init=current_init_u,
+            #          seed=current_seed
+            #      )
+            #      base_obj = jm[-1]
+            #      # Compute effective cluster sizes: sum fuzzy memberships for each cluster.
+            #      sizes = u.sum(axis=1)
+            #      ideal = n_samples / n_c
+            #      balance_penalty = np.sum((sizes - ideal) ** 2)
+            #      final_obj = base_obj + balance_penalty
+            #
+            #      if final_obj < best_obj:
+            #          best_obj = final_obj
+            #          best_cntr = cntr
+            #
+            #  print("Best final objective value:", best_obj)
+            #  updated_centroids_c = torch.from_numpy(best_cntr).float().to(device)
+        return centers
 
-            # Helper: compute an initial membership matrix from centers
-            def init_membership_from_centers(centers_array, data):
-                # centers_array: (n_c, d); data: (d, n_samples)
-                n_c_local = centers_array.shape[0]
-                n_samples_local = data.shape[1]
-                dists = np.empty((n_c_local, n_samples_local))
-                for j in range(n_c_local):
-                    # For each center, compute distances to all samples.
-                    dists[j, :] = np.linalg.norm(data.T - centers_array[j], axis=1)
-                # Avoid division by zero
-                dists = np.where(dists == 0, 1e-10, dists)
-                power = 2 / (m - 1)
-                inv_dists = dists ** (-power)
-                U = inv_dists / np.sum(inv_dists, axis=0, keepdims=True)
-                return U
+def init_membership_from_centers(centers_array, data, m):
+    n_samples_local = data.shape[1]
+    dists = pairwise_distances(data.T, centers_array)  # (n_samples, n_clusters)
+    dists = np.clip(dists, 1e-10, None)
+    power = np.clip(2 / (m - 1), -10, 10)
+    inv_dists = np.clip(np.power(dists, -power), 0, 1e10)
+    sum_inv_dists = np.sum(inv_dists, axis=0, keepdims=True)
+    sum_inv_dists[sum_inv_dists == 0] = 1  # Avoid NaN
+    U = inv_dists / sum_inv_dists  # Normalize
+    return U.T  # Transpose to match expected output
 
-            # If we have previous centroids (centers_np), compute initial membership; otherwise, random init.
-            if 'centers_np' in locals():
-                init_u = init_membership_from_centers(centers_np, data_T)
-            else:
-                init_u = np.random.rand(n_c, n_samples)
-                init_u /= init_u.sum(axis=0, keepdims=True)
+def run_fuzzy_cmeans(rep, args, data_T, n_c, m, epsilon, max_iters, init_u, n_samples):
+    current_seed = args.seed + rep
+    
+    if rep == 0 and init_u is not None:
+        current_init_u = init_u.copy()
+    else:
+        current_init_u = np.random.rand(n_c, n_samples)
+        current_init_u /= current_init_u.sum(axis=0, keepdims=True)
+    
+    cntr, u, u0, d, jm, p, fpc = fuzz.cluster.cmeans(
+        data_T,
+        c=n_c,
+        m=m,
+        error=epsilon,
+        maxiter=max_iters,
+        init=current_init_u,
+        seed=current_seed
+    )
+    
+    base_obj = jm[-1]
+    sizes = u.sum(axis=1)
+    ideal = n_samples / n_c
+    balance_penalty = np.sum((sizes - ideal) ** 2)
+    final_obj = base_obj + balance_penalty
+    
+    return final_obj, cntr,u 
 
-            # Use multiple restarts and choose the best clustering outcome.
-            rep_runs = args.rep_fuzz
-            best_obj = np.inf
-            best_cntr = None
+def parallel_fuzzy_cmeans(args, x_c_current, n_c, epsilon, max_iters, device='cpu', save_p=False, class_id=0):
+    m = args.fuzziness
+    data_T = np.array(x_c_current, dtype=np.float64).T  # shape: (d, n_samples)
+    n_samples = data_T.shape[1]
 
-            for rep in range(rep_runs):
-                current_seed = args.seed + rep
-                # For the first run, if we computed an init membership, reuse it; else generate a random one.
-                if rep == 0 and 'centers_np' in locals():
-                    current_init_u = init_u.copy()
-                else:
-                    current_init_u = np.random.rand(n_c, n_samples)
-                    current_init_u /= current_init_u.sum(axis=0, keepdims=True)
+    if 'centers_np' in locals():
+        init_u = init_membership_from_centers(centers_np, data_T, m)
+    else:
+        init_u = None
 
-                cntr, u, u0, d, jm, p, fpc = fuzz.cluster.cmeans(
-                    data_T,
-                    c=n_c,
-                    m=m,
-                    error=epsilon,
-                    maxiter=max_iters,
-                    init=current_init_u,
-                    seed=current_seed
-                )
-                base_obj = jm[-1]
-                # Compute effective cluster sizes: sum fuzzy memberships for each cluster.
-                sizes = u.sum(axis=1)
-                ideal = n_samples / n_c
-                balance_penalty = np.sum((sizes - ideal) ** 2)
-                final_obj = base_obj + balance_penalty
+    rep_runs = args.rep_fuzz
+    best_obj = float('inf')
+    best_cntr = None
+    best_partition_matrix = None  # Store the best U matrix
 
-                if final_obj < best_obj:
-                    best_obj = final_obj
-                    best_cntr = cntr
+    with concurrent.futures.ProcessPoolExecutor() as executor:
+        futures = [
+            executor.submit(run_fuzzy_cmeans, rep, args, data_T, n_c, m, epsilon, max_iters, init_u, n_samples)
+            for rep in range(rep_runs)
+        ]
 
-            print("Best final objective value:", best_obj)
-            updated_centroids_c = torch.from_numpy(best_cntr).float().to(device)
-            return updated_centroids_c
+        for future in concurrent.futures.as_completed(futures):
+            final_obj, cntr, U_matrix = future.result()  # Expecting U_matrix as an additional return value
+            if final_obj < best_obj:
+                best_obj = final_obj
+                best_cntr = cntr
+                best_partition_matrix = U_matrix  # Store the best partition matrix
 
+    print("Best final objective value:", best_obj)
 
+    updated_centroids_c = torch.from_numpy(best_cntr).float().to(device)
 
+    # Save the best centroids and soft partition matrix if save_p is True
+    if save_p:
+        partition_save_path = f"{args.dataset}_{args.si}_{class_id}_partition_matrix.npy"
+        np.save(partition_save_path, best_partition_matrix)
+        print(f"Soft partition matrix saved to {partition_save_path}")
+
+    return updated_centroids_c
 def incremental_kmeanspp_init(
     new_data: torch.Tensor, old_centers: torch.Tensor, needed: int, device: torch.device
 ) -> torch.Tensor:

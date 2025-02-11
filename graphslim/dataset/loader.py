@@ -109,15 +109,17 @@ class TransAndInd:
         self.pyg_saint(data)
         if dataset in ['flickr', 'reddit', 'ogbn-arxiv']:
             self.edge_index = to_undirected(self.edge_index, self.num_nodes)
-            feat_train = self.x[data.idx_train]
-            scaler = StandardScaler()
-            scaler.fit(feat_train)
-            self.feat_full = scaler.transform(self.x)
-            self.feat_full = torch.from_numpy(self.feat_full).float()
+            if dataset in ['reddit', 'ogbn-arxiv']:
+                feat_train = self.x[data.idx_train]
+                scaler = StandardScaler()
+                scaler.fit(feat_train)
+                self.feat_full = scaler.transform(self.x)
+                self.feat_full = torch.from_numpy(self.feat_full).float()
         if norm and dataset in ['cora', 'citeseer', 'pubmed']:
             self.feat_full = F.normalize(self.feat_full, p=1, dim=1)
         self.idx_train, self.idx_val, self.idx_test = data.idx_train, data.idx_val, data.idx_test
         # self.nclass = max(self.labels_full).item() + 1
+        self.labels_full = self.labels_full.reshape(-1)
 
         self.adj_train = self.adj_full[np.ix_(self.idx_train, self.idx_train)]
         self.adj_val = self.adj_full[np.ix_(self.idx_val, self.idx_val)]

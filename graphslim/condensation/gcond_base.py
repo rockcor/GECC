@@ -4,6 +4,7 @@ import torch.nn as nn
 
 from graphslim.coarsening import *
 from graphslim.condensation.utils import *
+from graphslim.sparsification import *
 from graphslim.models import *
 from graphslim.utils import *
 from graphslim.dataset.utils import save_reduced
