@@ -43,23 +43,16 @@ For large datasets
 
 `bash run_reddit_evolve.sh && bash run_reddit_evolve.sh 1`
 
+To run the whole GNN training
 
+`python run_eval.py -D <dataset> -W -G <gpu_id>`
 
 # Acknowledgement
 
 Some of the algorithms are referred to paper authors' implementations and other packages.
 
-[SCAL](https://github.com/szzhang17/Scaling-Up-Graph-Neural-Networks-Via-Graph-Coarsening)
-
-[Sparsification](https://github.com/yuhanchan/sparsification)
+[SimGC](https://github.com/BangHonor/SimGC)
 
 [GCOND](https://github.com/ChandlerBang/GCond)
 
-[GCSNTK](https://github.com/WANGLin0126/GCSNTK)
-
-[SFGC](https://github.com/Amanda-Zheng/SFGC)
-
 [GEOM](https://github.com/NUS-HPC-AI-Lab/GEOM/tree/main)
-
-[DeepRobust](https://github.com/DSE-MSU/DeepRobust)
-
