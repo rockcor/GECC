@@ -329,7 +329,6 @@ class GECC(GCondBase):
                 Training labels.
         """
 
-        from collections import Counter
 
         labels_train = data.labels_train.numpy()
         counter = Counter(labels_train.tolist())
@@ -358,7 +357,6 @@ class GECC(GCondBase):
             # Update position
             pos += count
 
-        # Concatenate all partial arrays into one final NumPy array
         labels_syn = np.concatenate(labels_syn_list)
 
         return labels_syn, data.labels_train
@@ -634,7 +632,7 @@ def perform_balance_evolve_clusteringjk(
                     needed = n_c - old_count
                     if x_c_current.shape[0] < needed:
                         raise ValueError(f"Not enough data to add {needed} new centroids for class {c}.")
-                    rand_indices = np.random.permutation(x_c_current.shape[0])[:needed]
+                    rand_indices = random.permutation(x_c_current.shape[0])[:needed]
                     new_centers = x_c_current[rand_indices].copy()
                     centers_np = np.concatenate([centers_np, new_centers], axis=0)
                 else:
@@ -682,74 +680,72 @@ def perform_balance_evolve_clusteringjk(
 
             # Save the partition matrix as a NumPy file if required
             if save_p:
-                import numpy as np
                 np.save(f"{args.dataset}_{args.si}_{class_id}_partition_matrix.npy", partition_matrix_np)
 
         else:
-            centers = parallel_fuzzy_cmeans(args, x_c_current, n_c=n_c, epsilon=epsilon, max_iters=max_iters, device=args.device, save_p=save_p,class_id=class_id)
-            #  # Fuzzy C-Means clustering using skfuzzy
-            #  m = args.fuzziness
-            #  # Prepare data: skfuzzy expects data as (features, samples)
-            #  data_T = np.array(x_c_current, dtype=np.float64).T  # shape: (d, n_samples)
-            #  n_samples = data_T.shape[1]
-            #  from sklearn.metrics import pairwise_distances
-            #
-            #  def init_membership_from_centers(centers_array, data):
-            #      n_c_local = centers_array.shape[0]
-            #      n_samples_local = data.shape[1]
-            #      dists = pairwise_distances(data.T, centers_array)  # (n_samples, n_clusters)
-            #      dists = np.clip(dists, 1e-10, None)
-            #      power = np.clip(2 / (m - 1), -10, 10)
-            #      inv_dists = np.clip(np.power(dists, -power), 0, 1e10)
-            #      sum_inv_dists = np.sum(inv_dists, axis=0, keepdims=True)
-            #      sum_inv_dists[sum_inv_dists == 0] = 1  # Avoid NaN
-            #      U = inv_dists / sum_inv_dists  # Normalize
-            #      return U.T  # Transpose to match expected output
-            #
-            #
-            #  # If we have previous centroids (centers_np), compute initial membership; otherwise, random init.
-            #  if 'centers_np' in locals():
-            #      init_u = init_membership_from_centers(centers_np, data_T)
-            #  else:
-            #      init_u = np.random.rand(n_c, n_samples)
-            #      init_u /= init_u.sum(axis=0, keepdims=True)
-            #
-            #  # Use multiple restarts and choose the best clustering outcome.
-            #  rep_runs = args.rep_fuzz
-            #  best_obj = np.inf
-            #  best_cntr = None
-            #
-            #  for rep in range(rep_runs):
-            #      current_seed = args.seed + rep
-            #      # For the first run, if we computed an init membership, reuse it; else generate a random one.
-            #      if rep == 0 and 'centers_np' in locals():
-            #          current_init_u = init_u.copy()
-            #      else:
-            #          current_init_u = np.random.rand(n_c, n_samples)
-            #          current_init_u /= current_init_u.sum(axis=0, keepdims=True)
-            #
-            #      cntr, u, u0, d, jm, p, fpc = fuzz.cluster.cmeans(
-            #          data_T,
-            #          c=n_c,
-            #          m=m,
-            #          error=epsilon,
-            #          maxiter=max_iters,
-            #          init=current_init_u,
-            #          seed=current_seed
-            #      )
-            #      base_obj = jm[-1]
-            #      # Compute effective cluster sizes: sum fuzzy memberships for each cluster.
-            #      sizes = u.sum(axis=1)
-            #      ideal = n_samples / n_c
-            #      balance_penalty = np.sum((sizes - ideal) ** 2)
-            #      final_obj = base_obj + balance_penalty
-            #
-            #      if final_obj < best_obj:
-            #          best_obj = final_obj
-            #          best_cntr = cntr
-            #
-            #  print("Best final objective value:", best_obj)
-            #  updated_centroids_c = torch.from_numpy(best_cntr).float().to(device)
+            # centers = parallel_fuzzy_cmeans(args, x_c_current, n_c=n_c, epsilon=epsilon, max_iters=max_iters, device=args.device, save_p=save_p,class_id=class_id)
+            # Fuzzy C-Means clustering using skfuzzy
+            m = args.fuzziness
+            # Prepare data: skfuzzy expects data as (features, samples)
+            data_T = np.array(x_c_current, dtype=np.float64).T  # shape: (d, n_samples)
+            n_samples = data_T.shape[1]
+
+            def init_membership_from_centers(centers_array, data):
+                n_c_local = centers_array.shape[0]
+                n_samples_local = data.shape[1]
+                dists = pairwise_distances(data.T, centers_array)  # (n_samples, n_clusters)
+                dists = np.clip(dists, 1e-10, None)
+                power = np.clip(2 / (m - 1), -10, 10)
+                inv_dists = np.clip(np.power(dists, -power), 0, 1e10)
+                sum_inv_dists = np.sum(inv_dists, axis=0, keepdims=True)
+                sum_inv_dists[sum_inv_dists == 0] = 1  # Avoid NaN
+                U = inv_dists / sum_inv_dists  # Normalize
+                return U.T  # Transpose to match expected output
+
+
+            # If we have previous centroids (centers_np), compute initial membership; otherwise, random init.
+            if 'centers_np' in locals():
+                init_u = init_membership_from_centers(centers_np, data_T)
+            else:
+                init_u = np.random.rand(n_c, n_samples)
+                init_u /= init_u.sum(axis=0, keepdims=True)
+
+            # Use multiple restarts and choose the best clustering outcome.
+            rep_runs = args.rep_fuzz
+            best_obj = np.inf
+            best_cntr = None
+
+            for rep in range(rep_runs):
+                current_seed = args.seed + rep
+                # For the first run, if we computed an init membership, reuse it; else generate a random one.
+                if rep == 0 and 'centers_np' in locals():
+                    current_init_u = init_u.copy()
+                else:
+                    current_init_u = np.random.rand(n_c, n_samples)
+                    current_init_u /= current_init_u.sum(axis=0, keepdims=True)
+
+                cntr, u, u0, d, jm, p, fpc = fuzz.cluster.cmeans(
+                    data_T,
+                    c=n_c,
+                    m=m,
+                    error=epsilon,
+                    maxiter=max_iters,
+                    init=current_init_u,
+                    seed=current_seed
+                )
+                base_obj = jm[-1]
+                # Compute effective cluster sizes: sum fuzzy memberships for each cluster.
+                sizes = u.sum(axis=1)
+                ideal = n_samples / n_c
+                balance_penalty = np.sum((sizes - ideal) ** 2)
+                final_obj = base_obj + balance_penalty
+
+                if final_obj < best_obj:
+                    best_obj = final_obj
+                    best_cntr = cntr
+
+            print("Best final objective value:", best_obj)
+            centers = torch.from_numpy(best_cntr).float().to(device)
         return centers
 
 def init_membership_from_centers(centers_array, data, m):
@@ -769,7 +765,7 @@ def run_fuzzy_cmeans(rep, args, data_T, n_c, m, epsilon, max_iters, init_u, n_sa
     if rep == 0 and init_u is not None:
         current_init_u = init_u.copy()
     else:
-        current_init_u = np.random.rand(n_c, n_samples)
+        current_init_u = random.rand(n_c, n_samples)
         current_init_u /= current_init_u.sum(axis=0, keepdims=True)
     
     cntr, u, u0, d, jm, p, fpc = fuzz.cluster.cmeans(
