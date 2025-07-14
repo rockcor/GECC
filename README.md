@@ -22,7 +22,7 @@ The default path of datasets is `../../data`.
 
 # Reproduce
 `cd graphlim`  
-> Add any auguments to `bash run_<dataset>_evolve.sh` to reproduce non-evole setting results.
+> Add any auguments to `bash run_<dataset>_evolve.sh` to reproduce evole setting results.
 
 
 For small datasets
