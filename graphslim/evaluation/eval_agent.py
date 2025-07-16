@@ -255,9 +255,9 @@ class Evaluator:
         args = self.args
 
         # Prepare synthetic data if required
-        if reduced:
-            data.feat_syn, data.adj_syn, data.labels_syn = get_syn_data(data, args, model_type=model_type,
-                                                                        verbose=verbose)
+        # if reduced:
+            # data.feat_syn, data.adj_syn, data.labels_syn = get_syn_data(data, args, model_type=model_type,
+            #                                                             verbose=verbose)
 
         # Initialize progress bar based on verbosity
         if verbose:

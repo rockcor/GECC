@@ -12,4 +12,5 @@ graphslim/requirements*
 *.npy
 *.sh
 !run*_evolve.sh
+*.pt
 __pycache__/

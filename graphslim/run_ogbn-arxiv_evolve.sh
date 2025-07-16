@@ -15,18 +15,36 @@ AGG_GAMMA=0.6       # Gamma hyperparameter
 EWD=0.001           # EWD hyperparameter
 FUZZINESS=1        # Fuzziness hyperparameter
 REP=1               # Replication count
+DEPTH=2             # Default depth
 
 # -----------------------------------------------------------------------------
 # 3) DETERMINE WHETHER TO RUN EVOLVING OR NON-EVOLVING SETTING
 # -----------------------------------------------------------------------------
-if [ -n "$1" ]; then
-    # If $1 is provided, run evolving setting with multiple splits
-    sis=("1" "1+2" "1+2+3" "1+2+3+4" "1+2+3+4+5")
-    EVOLVE_FLAG=""
-else
-    # Otherwise, run non-evolving setting for only "1+2+3+4+5"
-    sis=("1+2+3+4+5")
-    EVOLVE_FLAG=""
+sis=("1+2+3+4+5")
+EVOLVE_FLAG=""
+
+# Parse command line arguments
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --depth)
+            DEPTH="$2"
+            shift 2
+            ;;
+        --evolve)
+            sis=("1" "1+2" "1+2+3" "1+2+3+4" "1+2+3+4+5")
+            EVOLVE_FLAG="--evolve"
+            shift
+            ;;
+        *)
+            shift
+            ;;
+    esac
+done
+
+# Validate depth parameter
+if ! [[ "$DEPTH" =~ ^[0-5]$ ]]; then
+    echo "Error: Depth must be between 0 and 5"
+    exit 1
 fi
 
 # -----------------------------------------------------------------------------
@@ -35,7 +53,7 @@ fi
 for si in "${sis[@]}"; do
 
   echo "==== Starting job with dataset=${DATASET}, method=${METHOD}, si=${si} ===="
-  echo "alpha=${AGG_ALPHA}, beta=${AGG_BETA}, gamma=${AGG_GAMMA}, ewd=${EWD}, fuzziness=${FUZZINESS}, rep=${REP}"
+  echo "alpha=${AGG_ALPHA}, beta=${AGG_BETA}, gamma=${AGG_GAMMA}, ewd=${EWD}, fuzziness=${FUZZINESS}, rep=${REP}, depth=${DEPTH} ${EVOLVE_FLAG}"
 
   python train_split.py \
     --dataset   "${DATASET}" \
@@ -47,6 +65,7 @@ for si in "${sis[@]}"; do
     --ewd       "${EWD}" \
     --fuzziness "${FUZZINESS}" \
     --rep_fuzz  "${REP}" \
+    --depth     "${DEPTH}" \
     $EVOLVE_FLAG  # Conditionally add --evolve only if evolving mode is enabled
 
   echo "==== Finished SI=${si} ===="

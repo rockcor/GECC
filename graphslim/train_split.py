@@ -17,6 +17,7 @@ from graphslim.condensation import *
 from graphslim.sparsification import *
 from graphslim.coarsening import *
 from graphslim.utils import to_camel_case, seed_everything
+from graphslim.dataset.loader import remove_class0_nodes_and_clusters
 
 if __name__ == "__main__":
     args = get_args()
@@ -95,6 +96,14 @@ if __name__ == "__main__":
     reduced_graph = agent.reduce(graph, verbose=args.verbose)
     print(f"[Time] reduce: {time.time() - start_time:.2f} s")
     start_time = time.time()
+    
+    # Apply class 0 node and cluster removal if requested
+    if hasattr(args, 'remove_class0') and args.remove_class0:
+        threshold = 0.2  # Default threshold
+        if hasattr(args, 'removal_threshold'):
+            threshold = args.removal_threshold
+        print(f"Applying class 0 node and cluster removal with threshold {threshold}")
+        reduced_graph = remove_class0_nodes_and_clusters(reduced_graph, threshold=threshold)
    # (2) Check peak CPU usage so far
     #  peak_cpu_kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     #  peak_cpu_mb = peak_cpu_kb / 1024.0  # Linux

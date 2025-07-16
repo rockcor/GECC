@@ -168,7 +168,6 @@ class BaseGNN(nn.Module):
             with torch.no_grad():
                 self.eval()
                 output = self.forward(feat_full, adj_full)
-
                 acc_val = self.metric(output if output.shape[0] == labels_val.shape[0] else output[data.idx_val],
                                    labels_val)
 

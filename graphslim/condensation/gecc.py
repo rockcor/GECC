@@ -65,41 +65,46 @@ class GECC(GCondBase):
                 num_nodes, feature_dim = data.feat_full.size()
                 final_feat_agg = torch.zeros((num_nodes, feature_dim), device=device)
 
-                # Initialize NeighborSampler
+                # Initialize NeighborSampler with configurable depth
                 train_loader = NeighborSampler(
                     edge_index=data.edge_index,
-                    sizes=[15, 10],  # Number of neighbors for each hop
+                    sizes=[15] * args.depth,  # Number of neighbors for each hop
                     batch_size=1024,
                     shuffle=True,
                     num_workers=4,
                 )
 
+                # Pre-compute weights for each hop
+                weights = [gamma, alpha, beta]  # For first 3 hops
+                for _ in range(3, args.depth+1):
+                    weights.append(0.5)  # Use 1.0 for deeper layers
+
                 # Aggregate features using NeighborSampler
                 for batch_size, n_id, adjs in train_loader:
+                    # Move all adjacency matrices to GPU at once
                     adjs = [adj.to(device) for adj in adjs]
-                    first_hop_adj, second_hop_adj = adjs[0], adjs[1]
+                    
+                    # Initialize feature tensors for each hop
+                    feat_hops = [data.feat_full[n_id]]  # 0-hop features
+                    
+                    # Compute features for each hop
+                    for i, adj in enumerate(adjs):
+                        row, col = adj.edge_index
+                        # Use scatter_add for efficient aggregation
+                        feat_next = scatter_add(
+                            feat_hops[-1][row], 
+                            col, 
+                            dim=0, 
+                            dim_size=feat_hops[0].size(0)
+                        )
+                        feat_hops.append(feat_next)
 
-                    # 0-hop features
-                    feat_agg_hop0 = data.feat_full[n_id]
-
-                    # 1-hop features
-                    row, col = first_hop_adj.edge_index
-                    feat_agg_hop1 = scatter_add(
-                        feat_agg_hop0[row], col, dim=0, dim_size=feat_agg_hop0.size(0)
-                    )
-
-                    # 2-hop features
-                    row, col = second_hop_adj.edge_index
-                    feat_agg_hop2 = scatter_add(
-                        feat_agg_hop1[row], col, dim=0, dim_size=feat_agg_hop0.size(0)
-                    )
-
-                    # Combine features with weights
-                    feat_agg = (
-                        alpha * feat_agg_hop1
-                        + beta * feat_agg_hop2
-                        + gamma * feat_agg_hop0
-                    )
+                    # Combine features with weights efficiently
+                    feat_agg = torch.zeros_like(feat_hops[0])
+                    for i, (weight, feat) in enumerate(zip(weights, feat_hops)):
+                        feat_agg.add_(weight * feat)
+                    
+                    # Update final features in-place
                     final_feat_agg[n_id] = feat_agg
 
             else:
@@ -107,13 +112,23 @@ class GECC(GCondBase):
                 data.adj_fully = to_tensor(data.adj_full, device=args.device)
                 data.first_hop = normalize_adj_tensor(data.adj_fully, sparse=True)
 
-                feat_agg_hop0 = to_tensor(data.feat_full, device=device)
-                feat_agg_hop1 = matmul(data.first_hop, feat_agg_hop0).float()
-                feat_agg_hop2 = matmul(data.first_hop, feat_agg_hop1).float()
+                # Pre-compute weights for each hop
+                weights = [gamma, alpha, beta]  # For first 3 hops
+                for _ in range(3, args.depth+1):
+                    weights.append(0.5)  # Use 1.0 for deeper layers
 
-                final_feat_agg = (
-                    alpha * feat_agg_hop1 + beta * feat_agg_hop2 + gamma * feat_agg_hop0
-                )
+                # Initialize feature tensors
+                feat_hops = [to_tensor(data.feat_full, device=device)]
+                
+                # Compute features for each hop
+                for i in range(1, args.depth+1):
+                    feat_next = matmul(data.first_hop, feat_hops[-1]).float()
+                    feat_hops.append(feat_next)
+
+                # Combine features with weights efficiently
+                final_feat_agg = torch.zeros_like(feat_hops[0])
+                for weight, feat in zip(weights, feat_hops):
+                    final_feat_agg.add_(weight * feat)
 
             if verbose:
                 end_agg = timer()
@@ -123,26 +138,28 @@ class GECC(GCondBase):
 
         else:
             # Inductive setting requires local aggregation on the subgraph
-            # This assumes that data.feat_train and data.adj_train are already the subgraph's features and adjacency
             data.feat_train = data.feat_train.to(device)
             data.adj_train = to_tensor(data.adj_train, device=device)
 
             data.first_hop = normalize_adj_tensor(data.adj_train, sparse=True)
 
-            feat_agg_hop0 = to_tensor(data.feat_train, device=device)
-            feat_agg_hop1 = matmul(data.first_hop, feat_agg_hop0).float()
-            feat_agg_hop2 = matmul(data.first_hop, feat_agg_hop1).float()
-            # feat_agg_hop3 = matmul(data.first_hop, feat_agg_hop2).float()
+            # Pre-compute weights for each hop
+            weights = [gamma, alpha, beta]  # For first 3 hops
+            for _ in range(3, args.depth):
+                weights.append(1.0)  # Use 2.0 for deeper layers
 
-            # Initialize aggregated feature tensor for subgraph
-            num_nodes_sub, feature_dim = data.feat_train.size()
-            final_feat_agg = torch.zeros((num_nodes_sub, feature_dim), device=device)
+            # Initialize feature tensors
+            feat_hops = [to_tensor(data.feat_train, device=device)]
+            
+            # Compute features for each hop
+            for i in range(1, args.depth):
+                feat_next = matmul(data.first_hop, feat_hops[-1]).float()
+                feat_hops.append(feat_next)
 
-            # 1-hop features
-            # Combine features with weights
-            final_feat_agg = (
-                alpha * feat_agg_hop1 + beta * feat_agg_hop2 + gamma * feat_agg_hop0
-            )
+            # Combine features with weights efficiently
+            final_feat_agg = torch.zeros_like(feat_hops[0])
+            for weight, feat in zip(weights, feat_hops):
+                final_feat_agg.add_(weight * feat)
 
         if verbose:
             end_agg = timer()
@@ -161,11 +178,18 @@ class GECC(GCondBase):
             data.n_classes = len(np.unique(y_syn))
             if verbose:
                 print(f"#classes in training set: {data.n_classes}")
+            # Create syn_class_indices for existing labels
+            syn_class_indices = {}
+            pos = 0
+            for c in range(data.n_classes):
+                count = sum(y_syn == c)
+                syn_class_indices[c] = (pos, pos + count)
+                pos += count
         else:
             # Prepare synthetic labels
             if verbose:
                 print("Start preparing select")
-            y_syn, y_train = self.prepare_select(data, args)
+            y_syn, y_train, syn_class_indices = self.prepare_select(data, args)
 
         # Define training features based on setting
         if args.setting == "trans":
@@ -286,10 +310,101 @@ class GECC(GCondBase):
             # Create adjacency for synthetic set (identity matrix)
             adj_syn = torch.eye(x_syn.shape[0], device=device)
 
+            # Create assignment matrix (maps synthetic nodes to original training nodes)
+            print(f"Creating assignment matrix with shape ({x_syn.shape[0]}, {data.feat_full.shape[0]})")
+            assignment = torch.zeros((x_syn.shape[0], data.feat_full.shape[0]), device=device)
+            
+            # Print class statistics to understand assignments better
+            for i in range(data.nclass):
+                class_indices = torch.where(data.labels_train == i)[0]
+                print(f"Class {i}: {len(class_indices)} original training nodes, {sum(y_syn_incremental == i).item()} synthetic nodes")
+            
+            # Check if using Fuzzy C-Means (fuzziness > 1.0)
+            if args.fuzziness > 1.0:
+                print(f"Using top-1 distance for assignment (Fuzzy C-Means with m={args.fuzziness})")
+                
+                # For each class, compute distances and create assignment based on closest nodes
+                for i in range(data.nclass):
+                    # Get indices for this class
+                    class_indices = torch.where(data.labels_train == i)[0]
+                    syn_indices = torch.where(y_syn_incremental == i)[0]
+                    
+                    if len(syn_indices) == 0 or len(class_indices) == 0:
+                        continue
+                    
+                    # Get features for synthetic and original nodes
+                    syn_features = x_syn[syn_indices]
+                    orig_features = data.feat_train[data.labels_train == i]
+                    
+                    # Make sure both tensors are on the same device
+                    if syn_features.device != orig_features.device:
+                        print(f"Moving orig_features from {orig_features.device} to {syn_features.device}")
+                        orig_features = orig_features.to(syn_features.device)
+                    
+                    # Compute pairwise distances between synthetic and original nodes
+                    # [syn_nodes, orig_nodes]
+                    dist_matrix = torch.cdist(syn_features, orig_features, p=2)
+                    
+                    # For each synthetic node, find the closest original node
+                    closest_indices = torch.argmin(dist_matrix, dim=1)
+                    
+                    # Assign each synthetic node to its closest original node
+                    for j, syn_idx in enumerate(syn_indices):
+                        orig_idx = class_indices[closest_indices[j]]
+                        assignment[syn_idx, orig_idx] = 1.0
+                        
+                    # Print the first few assignments for debugging
+                    for j in range(min(5, len(syn_indices))):
+                        syn_idx = syn_indices[j]
+                        orig_idx = class_indices[closest_indices[j]]
+                        print(f"Synthetic node {syn_idx} (class {i}) assigned to original node {orig_idx}")
+                        
+                print("Assignment matrix created using top-1 distances")
+            else:
+                # Original method: uniform assignment across all nodes of the same class
+                print("Using uniform assignment across all nodes of the same class")
+                # For each class, assign synthetic nodes to all original nodes of that class
+                for i, (start, end) in enumerate(syn_class_indices.values()):
+                    # Get the original indices for this class
+                    class_indices = torch.where(data.labels_train == i)[0]
+                    print(f"Creating assignments for class {i}: {end-start} synthetic nodes mapped to {len(class_indices)} original nodes")
+                    
+                    # Assign each synthetic node to its corresponding original nodes
+                    for j in range(start, end):
+                        assignment[j, class_indices] = 1.0 / len(class_indices)
+                    
+                    # Print the first assignment for debugging
+                    if start < end:
+                        print(f"Synthetic node {start} (class {i}) uniformly assigned to {len(class_indices)} original nodes")
+                        assigned_original = torch.where(assignment[start] > 0)[0]
+                        if isinstance(assigned_original, torch.Tensor):
+                            first_few = assigned_original[:5].cpu().tolist()
+                        else:
+                            first_few = assigned_original[:5].tolist() if hasattr(assigned_original, 'tolist') else list(assigned_original[:5])
+                        print(f"  Sample of assigned original nodes: {first_few}...")
+            
+            # Print information about the assignment matrix
+            print(f"Assignment matrix created with shape {assignment.shape}")
+            non_zero_counts = (assignment > 0).sum(dim=1)
+            print(f"Each synthetic node is connected to {non_zero_counts.float().mean().item():.2f} original nodes on average")
+            print(f"Min connections: {non_zero_counts.min().item()}, Max connections: {non_zero_counts.max().item()}")
+            
+            # Verify assignments for the first few synthetic nodes
+            for i in range(min(5, assignment.shape[0])):
+                assigned_original = torch.where(assignment[i] > 0)[0]
+                print(f"Synthetic node {i} (class {y_syn_incremental[i].item()}) has {len(assigned_original)} connections")
+                if len(assigned_original) > 0:
+                    if isinstance(assigned_original, torch.Tensor):
+                        first_few = assigned_original[:5].cpu().tolist()
+                    else:
+                        first_few = assigned_original[:5].tolist() if hasattr(assigned_original, 'tolist') else list(assigned_original[:5])
+                    print(f"  Connected to original nodes: {first_few}...")
+
             # Assign to data object
             data.feat_syn = x_syn
             data.labels_syn = y_syn_incremental
             data.adj_syn = adj_syn
+            data.assignment = assignment  # Store the assignment matrix
 
             # Save reduced data if required
             if save:
@@ -327,8 +442,9 @@ class GECC(GCondBase):
                 Synthesized labels.
             - labels_train : tensor
                 Training labels.
+            - syn_class_indices : dict
+                Dictionary mapping class indices to their start and end positions in labels_syn.
         """
-
 
         labels_train = data.labels_train.numpy()
         counter = Counter(labels_train.tolist())
@@ -359,7 +475,7 @@ class GECC(GCondBase):
 
         labels_syn = np.concatenate(labels_syn_list)
 
-        return labels_syn, data.labels_train
+        return labels_syn, data.labels_train, syn_class_indices
 
 
 # def perform_balance_evolve_clusteringjk(
@@ -622,7 +738,7 @@ def perform_balance_evolve_clusteringjk(
                 rand_indices = random.permutation(x_c_current.shape[0])[:n_c]
                 centers_np = x_c_current[rand_indices].copy()
             else:
-                # Convert previous centroids to NumPy (if they aren’t already)
+                # Convert previous centroids to NumPy (if they aren't already)
                 x_syn_np = x_syn_c.cpu().numpy() if isinstance(x_syn_c, torch.Tensor) else np.array(x_syn_c)
                 old_count = x_syn_np.shape[0]
                 if old_count == n_c:
@@ -641,39 +757,74 @@ def perform_balance_evolve_clusteringjk(
         # ----- Clustering -----
         if args.fuzziness == 1.0:
             # K-Means clustering (using Torch)
-            num_iters = max_iters
-            for iteration in range(num_iters):
-                # Compute squared Euclidean distances: [points, n_c]
-                diff = x_c_torch.unsqueeze(1) - centers.unsqueeze(0)
-                dist = (diff ** 2).sum(dim=2)
-                # Hard assignment to the nearest center
-                assignments = dist.argmin(dim=1)
-                new_centers = centers.clone()
-                for j in range(n_c):
-                    mask = (assignments == j)
-                    if mask.sum() > 0:
-                        new_centers[j] = x_c_torch[mask].mean(dim=0)
+            rep_runs = args.rep_fuzz  # Use the same number of restarts as fuzzy C-means
+            best_obj = float('inf')
+            best_centers = None
+            best_assignments = None
+
+            for rep in range(rep_runs):
+                current_seed = args.seed + rep
+                with torch.random.fork_rng():
+                    torch.manual_seed(current_seed)
+                    
+                    # Initialize centers for this run
+                    if rep == 0 and centers is not None:
+                        current_centers = centers.clone()
                     else:
-                        # Reinitialize an empty cluster to a random point
-                        new_centers[j] = x_c_torch[torch.randint(0, x_c_torch.size(0), (1,)).item()]
-                center_shift = (new_centers - centers).pow(2).sum().sqrt().item()
-                centers = new_centers
-                if center_shift < epsilon:
-                    # Compute final objective score: sum of squared distances of points to their centroids
-                    final_obj = dist.min(dim=1)[0].sum().item()
-                    print(f"K-Means converged at iteration {iteration}")
-                    print(f"K-Means final objective score: {final_obj}")
-                    break
-            else:
-                # If reached max_iters without full convergence, compute objective score
-                final_obj = dist.min(dim=1)[0].sum().item()
-                print(f"K-Means reached maximum iterations ({max_iters}) without full convergence.")
-                print(f"K-Means final objective score: {final_obj}")
+                        # Random initialization
+                        rand_indices = torch.randperm(x_c_torch.size(0))[:n_c]
+                        current_centers = x_c_torch[rand_indices].clone()
+
+                    # Run K-Means
+                    for iteration in range(max_iters):
+                        # Compute squared Euclidean distances: [points, n_c]
+                        diff = x_c_torch.unsqueeze(1) - current_centers.unsqueeze(0)
+                        dist = (diff ** 2).sum(dim=2)
+                        # Hard assignment to the nearest center
+                        current_assignments = dist.argmin(dim=1)
+                        new_centers = current_centers.clone()
+                        
+                        # Update centers
+                        for j in range(n_c):
+                            mask = (current_assignments == j)
+                            if mask.sum() > 0:
+                                new_centers[j] = x_c_torch[mask].mean(dim=0)
+                            else:
+                                # Reinitialize an empty cluster to a random point
+                                new_centers[j] = x_c_torch[torch.randint(0, x_c_torch.size(0), (1,)).item()]
+                        
+                        center_shift = (new_centers - current_centers).pow(2).sum().sqrt().item()
+                        current_centers = new_centers
+                        
+                        if center_shift < epsilon:
+                            break
+
+                    # Compute balanced SSE objective
+                    # 1. Compute base SSE
+                    base_sse = dist.min(dim=1)[0].sum().item()
+                    
+                    # 2. Compute balance penalty
+                    cluster_sizes = torch.bincount(current_assignments, minlength=n_c).float()
+                    ideal_size = x_c_torch.size(0) / n_c
+                    balance_penalty = ((cluster_sizes - ideal_size) ** 2).sum().item()
+                    
+                    # 3. Combine into final objective
+                    print(f"base_sse: {base_sse}, balance_penalty: {balance_penalty}")
+                    final_obj = base_sse + args.balance_alpha*balance_penalty
+
+                    # Update best result if this run is better
+                    if final_obj < best_obj:
+                        best_obj = final_obj
+                        best_centers = current_centers
+                        best_assignments = current_assignments
+
+            print(f"Best K-Means objective value: {best_obj}")
+            centers = best_centers
 
             # ----- Compute Partition Matrix -----
-            # Create a one-hot encoded partition matrix from the assignments
+            # Create a one-hot encoded partition matrix from the best assignments
             partition_matrix = torch.zeros((x_c_torch.size(0), n_c), device=x_c_torch.device)
-            partition_matrix[torch.arange(x_c_torch.size(0)), assignments] = 1
+            partition_matrix[torch.arange(x_c_torch.size(0)), best_assignments] = 1
 
             # Convert the partition matrix to a NumPy array
             partition_matrix_np = partition_matrix.cpu().numpy()
@@ -738,7 +889,7 @@ def perform_balance_evolve_clusteringjk(
                 sizes = u.sum(axis=1)
                 ideal = n_samples / n_c
                 balance_penalty = np.sum((sizes - ideal) ** 2)
-                final_obj = base_obj + balance_penalty
+                final_obj = base_obj + args.balance_alpha*balance_penalty
 
                 if final_obj < best_obj:
                     best_obj = final_obj
@@ -782,11 +933,11 @@ def run_fuzzy_cmeans(rep, args, data_T, n_c, m, epsilon, max_iters, init_u, n_sa
     sizes = u.sum(axis=1)
     ideal = n_samples / n_c
     balance_penalty = np.sum((sizes - ideal) ** 2)
-    final_obj = base_obj + balance_penalty
+    final_obj = base_obj + args.balance_alpha*balance_penalty
     
     return final_obj, cntr,u 
 
-def parallel_fuzzy_cmeans(args, x_c_current, n_c, epsilon, max_iters, device='cpu', save_p=False, class_id=0):
+# def parallel_fuzzy_cmeans(args, x_c_current, n_c, epsilon, max_iters, device='cpu', save_p=False, class_id=0):
     m = args.fuzziness
     data_T = np.array(x_c_current, dtype=np.float64).T  # shape: (d, n_samples)
     n_samples = data_T.shape[1]

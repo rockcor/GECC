@@ -44,7 +44,7 @@ def setting_config(args):
         'reddit': 0.001,
         'ogbn-arxiv': 0.01,
         'ogbn-products': 0.001,
-        'yelp': 0.001,
+        'yelp': 0.01,
         'amazon': 0.002,
     }
     if args.reduction_rate == -1:
@@ -88,6 +88,8 @@ def method_config(args):
 @click.option("--agg_gamma", default=0.0, show_default=True)
 @click.option("--fuzziness", default=1.0, show_default=True)
 @click.option("--rep_fuzz", default=20, show_default=True)
+@click.option("--balance_alpha", default=1.0, show_default=True)
+@click.option("--depth", default=2, show_default=True)
 @click.option( "--si", default="1", show_default=True, help="split_id")
 @click.option( "--evolve", is_flag=True, show_default=True, help="if evolve")  
 @click.option( "--realworld", is_flag=True, show_default=True, help="if realworld split using timestamp")  
@@ -196,6 +198,13 @@ def method_config(args):
 @click.option('--ratio', default=0.8, show_default=True, help='eigenvalue loss weight')
 @click.option('--lr_eigenvec', default=0.01, show_default=True, help='eigenvalue loss weight')
 @click.option('--gamma', default=0.5, show_default=True, help='eigenvalue loss weight')
+@click.option('--remove_class0', is_flag=True, show_default=True, help='remove datapoints of class 0')
+@click.option('--removal_threshold', default=0.1, show_default=True, help='threshold for cluster removal when removing class 0 nodes')
+@click.option('--corruption_threshold', default=0.5, show_default=True, help='threshold for removing synthetic nodes with corrupted (flipped) nodes')
+@click.option('--save_analysis', is_flag=True, show_default=True, help='save the synthetic node analysis to a file')
+@click.option('--enforce_two_connections', is_flag=True, show_default=True, help='enforce exactly two connections per synthetic node')
+@click.option('--class0_removal_ratio', default=0.95, show_default=True, help='ratio of class 0 nodes to remove (0-1)')
+@click.option('--noise_level', default=10, show_default=True, help='level of Gaussian noise to add to class 1 features')
 @click.pass_context
 def cli(ctx, **kwargs):
     args = dict2obj(kwargs)
