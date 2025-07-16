@@ -16,4 +16,4 @@ if __name__ == "__main__":
 
     data = get_dataset(args.dataset, args=args, load_path="../../data")
     data = TransAndInd(data, dataset=args.dataset, norm=True)
-    split_dataset(data, args, n_splits=5, out_dir="../checkpoints/evolve_dataset")
+    split_dataset(data, args, n_splits=5, out_dir="../checkpoints/evolve_dataset", realworld=args.realworld)

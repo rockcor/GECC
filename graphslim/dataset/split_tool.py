@@ -4,6 +4,7 @@ import os
 import pickle
 from collections import defaultdict
 import numpy as np
+import pandas as pd
 import scipy.sparse as sp
 import torch
 import torch.nn as nn
@@ -29,7 +30,7 @@ from graphslim.utils import index_to_mask, to_tensor,  mask_to_index, normalize_
 
 
 def split_dataset(
-    data, args, n_splits=5, out_dir="../checkpoints/evolve_dataset", verbose=True
+    data, args, n_splits=5, out_dir="../checkpoints/evolve_dataset", realworld=False, verbose=True
 ):
     """
     Splits the dataset into multiple class-balanced splits based on the training mask.
@@ -50,6 +51,8 @@ def split_dataset(
         Number of splits to create. Default is 5.
     out_dir : str
         Directory to save the splits. Default is '../checkpoints/evolve_dataset'.
+    real_world: bool
+        If True, uses metadata (timestamps) to split the data.
     verbose : bool
         If True, prints verbose output. Default is True.
     """
@@ -84,63 +87,143 @@ def split_dataset(
             f"Desired per split ({desired_per_split}) is less than number of classes ({nclass}). "
             "Increase train nodes or decrease number of splits."
         )
+    
+    if realworld:
+        node_year_train = data.node_year.iloc[train_indices].reset_index(drop=True)
+        year_label_df = pd.DataFrame({'index': train_indices, 'year': node_year_train[0], 'label': y_train})
+        year_label_df = year_label_df.sort_values(by='year').reset_index(drop=True)
 
-    # Initialize list of splits
-    splits = [[] for _ in range(n_splits)]
+        total_nodes = len(train_indices)
+        desired_per_split = total_nodes // n_splits
 
-    # For reproducibility
-    np.random.seed(args.seed)
+        splits = [[] for _ in range(n_splits)]
+        year_splits = [[] for _ in range(n_splits)]
+        split_labels = [set() for _ in range(n_splits)]
 
-    # Organize train indices per class
-    class_to_indices = defaultdict(list)
-    for idx in train_indices:
-        class_label = data.labels_full[idx].item()
-        class_to_indices[class_label].append(idx)
+        current_split = 0
+        current_split_count = 0
 
-    # Determine desired number per class per split
-    desired_per_class_per_split = {}
-    for c in range(nclass):
-        total_class_nodes = len(class_to_indices[c])
-        per_split = total_class_nodes // n_splits
-        remainder = total_class_nodes % n_splits
-        # Distribute the remainder one by one to the first 'remainder' splits
-        counts = [
-            per_split + 1 if i < remainder else per_split for i in range(n_splits)
-        ]
-        desired_per_class_per_split[c] = counts
+        for _, row in year_label_df.iterrows():
+            idx, year, label = row['index'], row['year'], row['label']
 
-    # Assign nodes to splits
-    for c in range(nclass):
-        indices = class_to_indices[c]
-        np.random.shuffle(indices)
-        split_counts = desired_per_class_per_split[c]
-        start = 0
+            # If current split is too full and we haven't reached last split, go to next
+            if current_split < n_splits - 1 and current_split_count >= desired_per_split:
+                # Also ensure current split has at least one node per class
+                if len(split_labels[current_split]) >= nclass:
+                    current_split += 1
+                    current_split_count = 0
+
+            splits[current_split].append(idx)
+            year_splits[current_split].append(year)
+            split_labels[current_split].add(label)
+            current_split_count += 1
+
+        # Final check: ensure each split has at least one node per class
+        for i in range(n_splits):
+            missing = set(range(nclass)) - split_labels[i]
+            if missing:
+                raise ValueError(f"Split {i+1} is missing classes: {missing}")
+
+        if verbose:
+            print(f"Performed real-world split with non-overlapping years, label balance, and even split sizes.")
+            print("\n[Year Ranges and Sizes per Split]")
+            for i, ys in enumerate(year_splits):
+                print(f"Split {i+1}: {min(ys)} – {max(ys)} ({len(splits[i])} nodes)")
+
+
+        # Plot class distribution histogram for each split
+        # fig, axs = plt.subplots(n_splits, 1, figsize=(8, 3 * n_splits), sharex=True)
+
+        # for i, split in enumerate(splits):
+        #     split_labels = data.labels_full[split].cpu().numpy()
+        #     axs[i].hist(split_labels, bins=np.arange(nclass + 1) - 0.5, edgecolor='black', color='skyblue')
+        #     axs[i].set_title(f"Split {i+1} — Class Distribution")
+        #     axs[i].set_ylabel("Count")
+        #     axs[i].set_xticks(range(nclass))
+        #     axs[i].grid(axis='y', linestyle='--', alpha=0.6)
+
+        # plt.xlabel("Class Label")
+        # plt.tight_layout()
+        # plt.savefig(f"{args.dataset}_class_dist.png")
+
+
+        # === Final Sanity Check: No overlap and total coverage ===
+        all_split_indices = [idx for split in splits for idx in split]
+        total_from_splits = len(all_split_indices)
+        unique_indices = set(all_split_indices)
+        expected_total = len(train_indices)
+
+        print("\n[Final Sanity Check]")
+        print(f"Total nodes in splits: {total_from_splits}")
+        print(f"Unique nodes in splits: {len(unique_indices)}")
+        print(f"Original training nodes: {expected_total}")
+
+        if total_from_splits != expected_total:
+            raise ValueError("Mismatch in total number of training nodes!")
+
+        if len(unique_indices) != expected_total:
+            raise ValueError("Found overlapping node indices across splits!")
+
+        print("All training nodes accounted for with no duplicates across splits.")
+        
+
+    else:
+        # Initialize list of splits
+        splits = [[] for _ in range(n_splits)]
+
+        # For reproducibility
+        np.random.seed(args.seed)
+
+        # Organize train indices per class
+        class_to_indices = defaultdict(list)
+        for idx in train_indices:
+            class_label = data.labels_full[idx].item()
+            class_to_indices[class_label].append(idx)
+
+        # Determine desired number per class per split
+        desired_per_class_per_split = {}
+        for c in range(nclass):
+            total_class_nodes = len(class_to_indices[c])
+            per_split = total_class_nodes // n_splits
+            remainder = total_class_nodes % n_splits
+            # Distribute the remainder one by one to the first 'remainder' splits
+            counts = [
+                per_split + 1 if i < remainder else per_split for i in range(n_splits)
+            ]
+            desired_per_class_per_split[c] = counts
+
+        # Assign nodes to splits
+        for c in range(nclass):
+            indices = class_to_indices[c]
+            np.random.shuffle(indices)
+            split_counts = desired_per_class_per_split[c]
+            start = 0
+            for s in range(n_splits):
+                count = split_counts[s]
+                if count > 0:
+                    splits[s].extend(indices[start : start + count])
+                    start += count
+
+        # Verify that total nodes per split are approximately desired_per_split
         for s in range(n_splits):
-            count = split_counts[s]
-            if count > 0:
-                splits[s].extend(indices[start : start + count])
-                start += count
-
-    # Verify that total nodes per split are approximately desired_per_split
-    for s in range(n_splits):
-        if len(splits[s]) != desired_per_split and s < n_splits - 1:
-            print(
-                f"Warning: Split {s + 1} has {len(splits[s])} nodes, expected {desired_per_split}."
-            )
-        # The last split may have more if total_train_nodes is not divisible by n_splits
-        elif s == n_splits - 1 and len(splits[s]) < desired_per_split:
-            remaining = desired_per_split - len(splits[s])
-            # Assign remaining nodes from other splits
-            for other_s in range(n_splits):
-                if len(splits[other_s]) > desired_per_split:
-                    move_nodes = splits[other_s][-remaining:]
-                    splits[s].extend(move_nodes)
-                    splits[other_s] = splits[other_s][:-remaining]
-                    break
+            if len(splits[s]) != desired_per_split and s < n_splits - 1:
+                print(
+                    f"Warning: Split {s + 1} has {len(splits[s])} nodes, expected {desired_per_split}."
+                )
+            # The last split may have more if total_train_nodes is not divisible by n_splits
+            elif s == n_splits - 1 and len(splits[s]) < desired_per_split:
+                remaining = desired_per_split - len(splits[s])
+                # Assign remaining nodes from other splits
+                for other_s in range(n_splits):
+                    if len(splits[other_s]) > desired_per_split:
+                        move_nodes = splits[other_s][-remaining:]
+                        splits[s].extend(move_nodes)
+                        splits[other_s] = splits[other_s][:-remaining]
+                        break
 
     # Save each split
     for split_idx, split_nodes in enumerate(tqdm(splits, desc="Saving Splits"), 1):
-        split_dir = os.path.join(split_base_dir, f"split_{split_idx}")
+        split_dir = os.path.join(split_base_dir, f"realworld_split_{split_idx}" if realworld else f"realworld_split_{split_idx}")
         os.makedirs(split_dir, exist_ok=True)
 
         if args.setting == "trans":
@@ -182,7 +265,7 @@ def split_dataset(
     if verbose:
         print("All splits saved successfully.")
 
-def get_split(args, split_idx: Union[int, str], out_dir="../checkpoints/evolve_dataset"):
+def get_split(args, split_idx: Union[int, str], out_dir="../checkpoints/evolve_dataset", realworld=False):
     """
     Loads a specific split or accumulated splits of the dataset.
 
@@ -210,10 +293,15 @@ def get_split(args, split_idx: Union[int, str], out_dir="../checkpoints/evolve_d
         split_indices = [int(idx.strip()) for idx in split_idx.split("+")]
     else:
         split_indices = [int(split_idx)]
+    if realworld:
+        split_dirs = [
+            os.path.join(out_dir, dataset_name, f"realworld_split_{idx}") for idx in split_indices
+        ]
+    else:
 
-    split_dirs = [
-        os.path.join(out_dir, dataset_name, f"split_{idx}") for idx in split_indices
-    ]
+        split_dirs = [
+            os.path.join(out_dir, dataset_name, f"split_{idx}") for idx in split_indices
+        ]
 
     # Verify all split directories exist
     for sd in split_dirs:

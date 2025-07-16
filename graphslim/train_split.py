@@ -25,7 +25,7 @@ if __name__ == "__main__":
     #  start_cpu = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 
     seed_everything(args.seed)
-    graph = get_split(args, args.si)
+    graph = get_split(args, args.si, realworld=args.realworld)
     print(f"[Time] get_data: {time.time() - start_time:.2f} s")
     start_time = time.time()
 

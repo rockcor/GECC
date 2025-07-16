@@ -133,6 +133,8 @@ class TransAndInd:
         self.feat_val = self.feat_full[self.idx_val]
         self.feat_test = self.feat_full[self.idx_test]
 
+        self.node_year = data.node_year
+
     def to(self, device):
         """Move data to the specified device."""
         self.feat_full = self.feat_full.to(device)
@@ -417,6 +419,9 @@ class DataGraphSAINT:
 
         class_map = json.load(open(dataset_str + 'class_map.json', 'r'))
         self.labels_full = to_tensor(label=self.process_labels(class_map))
+
+        # load node_year attribute
+        self.node_year = pd.read_csv(dataset_str + 'node_year.csv', header=None)
 
     def process_labels(self, class_map):
         """

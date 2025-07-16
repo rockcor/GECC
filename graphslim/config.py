@@ -90,6 +90,7 @@ def method_config(args):
 @click.option("--rep_fuzz", default=20, show_default=True)
 @click.option( "--si", default="1", show_default=True, help="split_id")
 @click.option( "--evolve", is_flag=True, show_default=True, help="if evolve")  
+@click.option( "--realworld", is_flag=True, show_default=True, help="if realworld split using timestamp")  
 @click.option( "--agg", is_flag=True, show_default=True, help="if agg")  
 @click.option('--dataset', '-D', default='cora', show_default=True)
 @click.option('--gpu_id', '-G', default=0, help='gpu id start from 0, -1 means cpu', show_default=True)
