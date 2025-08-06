@@ -91,9 +91,9 @@ def method_config(args):
 @click.option("--balance_alpha", default=1.0, show_default=True)
 @click.option("--depth", default=2, show_default=True)
 @click.option( "--si", default="1", show_default=True, help="split_id")
-@click.option( "--evolve", is_flag=True, show_default=True, help="if evolve")  
-@click.option( "--realworld", is_flag=True, show_default=True, help="if realworld split using timestamp")  
-@click.option( "--agg", is_flag=True, show_default=True, help="if agg")  
+@click.option( "--evolve", is_flag=True, show_default=True, help="if evolve")
+@click.option( "--realworld", is_flag=True, show_default=True, help="if realworld split using timestamp")
+@click.option( "--agg", is_flag=True, show_default=True, help="if agg")
 @click.option('--dataset', '-D', default='cora', show_default=True)
 @click.option('--gpu_id', '-G', default=0, help='gpu id start from 0, -1 means cpu', show_default=True)
 @click.option('--setting', type=click.Choice(['trans', 'ind']), show_default=True,
@@ -187,7 +187,7 @@ def method_config(args):
 @click.option('--mx_size', default=100, help='for gcsntk methods, avoid SVD error', show_default=True)
 @click.option('--ts', default=4, help='for tspanner', show_default=True)
 @click.option('--save_path', '--sp', default='../checkpoints', show_default=True, help='save path for synthetic graph')
-@click.option('--load_path', '--lp', default='../../data', show_default=True, help='save path for synthetic graph')
+@click.option('--load_path', '--lp', default='./data', show_default=True, help='save path for synthetic graph')
 @click.option('--eval_whole', '-W', is_flag=True, show_default=True, help='if run on whole graph')
 @click.option('--with_structure', default=1, show_default=True, help='if synthesizing structure')
 # ======================================simgc====================================== #
@@ -205,6 +205,7 @@ def method_config(args):
 @click.option('--enforce_two_connections', is_flag=True, show_default=True, help='enforce exactly two connections per synthetic node')
 @click.option('--class0_removal_ratio', default=0.95, show_default=True, help='ratio of class 0 nodes to remove (0-1)')
 @click.option('--noise_level', default=10, show_default=True, help='level of Gaussian noise to add to class 1 features')
+@click.option('--dp_noise_std', default=0.1, show_default=True, help='standard deviation of Gaussian noise for differential privacy defense')
 @click.pass_context
 def cli(ctx, **kwargs):
     args = dict2obj(kwargs)

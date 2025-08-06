@@ -245,6 +245,33 @@ def get_syn_data(data, args, model_type, verbose=False):
     if labels_syn.shape[0] == data.labels_train.shape[0]:
         return feat_syn, adj_syn, labels_syn
 
+    # Handle the case where synthetic labels have a different number of classes than evaluation data
+    # Get the actual number of classes from the evaluation data
+    eval_nclass = data.nclass if hasattr(data, 'nclass') else None
+    
+    # If we can't determine the evaluation nclass, try to infer it from the data
+    if eval_nclass is None:
+        if hasattr(data, 'labels_full'):
+            eval_nclass = len(torch.unique(data.labels_full))
+        elif hasattr(data, 'labels_train'):
+            eval_nclass = len(torch.unique(data.labels_train))
+        else:
+            # Fallback: use the synthetic nclass
+            eval_nclass = labels_syn.shape[1] if len(labels_syn.shape) > 1 else None
+    
+    if eval_nclass is not None and len(labels_syn.shape) > 1 and labels_syn.shape[1] != eval_nclass:
+        if verbose:
+            print(f"Warning: Synthetic labels have {labels_syn.shape[1]} classes, but evaluation data has {eval_nclass} classes")
+            print("Adjusting synthetic labels to match evaluation data classes")
+        
+        # If evaluation data has more classes, pad with zeros
+        if eval_nclass > labels_syn.shape[1]:
+            padding = torch.zeros(labels_syn.shape[0], eval_nclass - labels_syn.shape[1], device=labels_syn.device)
+            labels_syn = torch.cat([labels_syn, padding], dim=1)
+        # If evaluation data has fewer classes, truncate
+        else:
+            labels_syn = labels_syn[:, :eval_nclass]
+
     if type(adj_syn) == torch.tensor and is_sparse_tensor(adj_syn):
         adj_syn = adj_syn.to_dense()
     elif isinstance(adj_syn, torch.sparse.FloatTensor):

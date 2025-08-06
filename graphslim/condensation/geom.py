@@ -22,11 +22,13 @@ class GEOM(GCondBase):
     def __init__(self, setting, data, args, **kwargs):
         super(GEOM, self).__init__(setting, data, args, **kwargs)
         assert args.teacher_epochs + 100 >= args.expert_epochs
-        args.condense_model = 'GCN'
+        args.condense_model = args.condense_model
         # if run init experiment, please comment this
         # args.init = 'kcenter'
-
-        self.buf_dir = '../geom_buffer/{}_{}_{}_{}'.format(args.dataset, args.attack, args.ptb_r, args.seed)
+        if args.realworld:
+            self.buf_dir = '../geom_buffer/{}_{}/realworld_{}_{}_{}'.format(args.dataset, args.si,args.attack, args.ptb_r, args.seed)
+        else:
+            self.buf_dir = '../geom_buffer/{}_{}/{}_{}_{}'.format(args.dataset,args.si, args.attack, args.ptb_r, args.seed)
         if not os.path.exists(self.buf_dir):
             os.makedirs(self.buf_dir)
 
@@ -88,6 +90,9 @@ class GEOM(GCondBase):
             self.labels_syn = copy.deepcopy(label_soft.detach()).to(args.device).requires_grad_(True)
             self.labels_syn.requires_grad = True
             self.labels_syn = self.labels_syn.to(args.device)
+            
+            # Store the number of classes used for creating soft labels
+            self.nclass_syn = label_soft.shape[1]
 
             # acc = np.sum(np.equal(np.argmax(label_soft.cpu().data.numpy(), axis=-1), labels_init.cpu().data.numpy()))
             # print('InitialAcc:{}'.format(acc / len(self.labels_syn)))
@@ -145,7 +150,25 @@ class GEOM(GCondBase):
             Upper_Bound = min(Upper_Bound, args.max_start_epoch)
             # print(Upper_Bound)
 
-            start_epoch = np.random.randint(args.min_start_epoch, Upper_Bound)
+            # Calculate the maximum valid index for the trajectory
+            # Trajectory saves timestamps every 10 epochs, so max valid index is len(expert_trajectory) - 1
+            max_valid_index = len(expert_trajectory) - 1
+            
+            # Ensure Upper_Bound doesn't exceed the available trajectory length
+            if args.optim == 'Adam':
+                # For Adam, we access every 10th epoch, so max valid start_epoch is (max_valid_index * 10)
+                max_valid_start_epoch = max_valid_index * 10
+            else:
+                # For other optimizers, we access every epoch, so max valid start_epoch is max_valid_index
+                max_valid_start_epoch = max_valid_index
+            
+            Upper_Bound = min(Upper_Bound, max_valid_start_epoch)
+            
+            # Ensure min_start_epoch is not greater than Upper_Bound
+            if args.min_start_epoch >= Upper_Bound:
+                start_epoch = 0  # Fallback to first available epoch
+            else:
+                start_epoch = np.random.randint(args.min_start_epoch, Upper_Bound)
 
             if args.optim == 'Adam':
                 starting_params = expert_trajectory[start_epoch // 10]
@@ -392,6 +415,34 @@ class GEOM(GCondBase):
 
         feat_syn_eval, label_syn_eval = copy.deepcopy(feat_save.detach()), copy.deepcopy(
             eval_labs.detach())  # avoid any unaware modification
+
+        # If using soft labels, ensure the labels have the correct number of classes
+        if args.soft_label and hasattr(self, 'nclass_syn'):
+            # Get the actual number of classes from the evaluation data
+            eval_nclass = self.data.nclass if hasattr(self.data, 'nclass') else None
+            
+            # If we can't determine the evaluation nclass, try to infer it from the data
+            if eval_nclass is None:
+                if hasattr(self.data, 'labels_full'):
+                    eval_nclass = len(torch.unique(self.data.labels_full))
+                elif hasattr(self.data, 'labels_train'):
+                    eval_nclass = len(torch.unique(self.data.labels_train))
+                else:
+                    # Fallback: use the synthetic nclass
+                    eval_nclass = self.nclass_syn
+            
+            # Check if the evaluation data has a different number of classes
+            if eval_nclass != self.nclass_syn:
+                print(f"Warning: Training data has {self.nclass_syn} classes, but evaluation data has {eval_nclass} classes")
+                print("Adjusting synthetic labels to match evaluation data classes")
+                
+                # If evaluation data has more classes, pad with zeros
+                if eval_nclass > self.nclass_syn:
+                    padding = torch.zeros(label_syn_eval.shape[0], eval_nclass - self.nclass_syn, device=self.device)
+                    label_syn_eval = torch.cat([label_syn_eval, padding], dim=1)
+                # If evaluation data has fewer classes, truncate
+                else:
+                    label_syn_eval = label_syn_eval[:, :eval_nclass]
 
         adj_syn_eval = torch.eye(feat_syn_eval.shape[0]).to(self.device)
 

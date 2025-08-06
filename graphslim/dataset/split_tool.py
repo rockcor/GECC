@@ -89,6 +89,14 @@ def split_dataset(
         )
     
     if realworld:
+        # Check if node_year attribute exists
+        if not hasattr(data, 'node_year') or data.node_year is None:
+            raise AttributeError(
+                f"Dataset {args.dataset} does not have 'node_year' attribute required for real-world splitting. "
+                "This attribute is needed for temporal-based dataset splitting. "
+                "Please ensure the dataset has temporal information or use realworld=False."
+            )
+        
         node_year_train = data.node_year.iloc[train_indices].reset_index(drop=True)
         year_label_df = pd.DataFrame({'index': train_indices, 'year': node_year_train[0], 'label': y_train})
         year_label_df = year_label_df.sort_values(by='year').reset_index(drop=True)

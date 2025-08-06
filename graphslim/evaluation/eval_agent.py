@@ -185,7 +185,45 @@ class Evaluator:
         if verbose:
             print(f'======= testing {model_type}')
 
-        model = eval(model_type)(data.feat_full.shape[1], args.hidden, data.nclass, args, mode=mode).to(self.device)
+        # Ensure synthetic labels have the correct number of classes
+        if hasattr(data, 'labels_syn') and data.labels_syn is not None:
+            # Get the actual number of classes from the evaluation data
+            eval_nclass = data.nclass if hasattr(data, 'nclass') else None
+            
+            # If we can't determine the evaluation nclass, try to infer it from the data
+            if eval_nclass is None:
+                if hasattr(data, 'labels_full'):
+                    eval_nclass = len(torch.unique(data.labels_full))
+                elif hasattr(data, 'labels_train'):
+                    eval_nclass = len(torch.unique(data.labels_train))
+                else:
+                    # Fallback: use the synthetic nclass
+                    eval_nclass = data.labels_syn.shape[1] if len(data.labels_syn.shape) > 1 else None
+            
+            if eval_nclass is not None and len(data.labels_syn.shape) > 1 and data.labels_syn.shape[1] != eval_nclass:
+                print(f"Warning: Synthetic labels have {data.labels_syn.shape[1]} classes, but evaluation data has {eval_nclass} classes")
+                print("Adjusting synthetic labels to match evaluation data classes")
+                
+                # If evaluation data has more classes, pad with zeros
+                if eval_nclass > data.labels_syn.shape[1]:
+                    padding = torch.zeros(data.labels_syn.shape[0], eval_nclass - data.labels_syn.shape[1], device=data.labels_syn.device)
+                    data.labels_syn = torch.cat([data.labels_syn, padding], dim=1)
+                # If evaluation data has fewer classes, truncate
+                else:
+                    data.labels_syn = data.labels_syn[:, :eval_nclass]
+        
+        # Use the correct number of classes for model initialization
+        model_nclass = data.nclass if hasattr(data, 'nclass') else None
+        if model_nclass is None:
+            if hasattr(data, 'labels_full'):
+                model_nclass = len(torch.unique(data.labels_full))
+            elif hasattr(data, 'labels_train'):
+                model_nclass = len(torch.unique(data.labels_train))
+            else:
+                # Fallback: use the synthetic nclass
+                model_nclass = data.labels_syn.shape[1] if hasattr(data, 'labels_syn') and data.labels_syn is not None and len(data.labels_syn.shape) > 1 else 40
+        
+        model = eval(model_type)(data.feat_full.shape[1], args.hidden, model_nclass, args, mode=mode).to(self.device)
         best_acc_val = model.fit_with_val(data, train_iters=args.eval_epochs, normadj=True, verbose=verbose,
                                           setting=args.setting, reduced=reduced)
 
@@ -348,6 +386,202 @@ class Evaluator:
         args.logger.info(f'Seed:{args.seed}, Test Mean Accuracy: {100 * res.mean():.2f} +/- {100 * res.std():.2f}, '
                          f'MIA Accuracy: {100 * mia_res.mean():.2f} +/- {100 * mia_res.std():.2f}')
         return res.mean(), res.std()
+
+    def MIA_evaluate_with_dp(self, data, model_type, verbose=True, reduced=True, mode='eval', noise_std=0.1):
+        """
+        Evaluates a model over multiple runs with differential privacy defense and returns mean and standard deviation of accuracy.
+
+        Parameters
+        ----------
+        data : Dataset
+            The dataset containing the graph data.
+        model_type : str
+            The type of model to evaluate.
+        verbose : bool, optional, default=True
+            Whether to print detailed logs.
+        reduced : bool, optional, default=True
+            Whether to use synthetic data.
+        mode : str, optional, default='eval'
+            The mode for the model (e.g., 'eval' or 'cross').
+        noise_std : float, optional, default=0.1
+            Standard deviation of Gaussian noise to add for differential privacy.
+
+        Returns
+        -------
+        mean_acc : float
+            Mean accuracy over multiple runs.
+        std_acc : float
+            Standard deviation of accuracy over multiple runs.
+        """
+
+        args = self.args
+
+        # Prepare synthetic data if required
+        if reduced:
+            data.feat_syn, data.adj_syn, data.labels_syn = get_syn_data(data, args, model_type=model_type,
+                                                                        verbose=verbose)
+
+        # Initialize progress bar based on verbosity
+        if verbose:
+            print(f'Evaluating reduced data using {model_type} with DP defense (noise_std={noise_std})')
+            run_evaluation = trange(args.run_eval)
+        else:
+            run_evaluation = range(args.run_eval)
+
+        # Collect accuracy results from multiple runs
+        res = []
+        mia_res = []
+        for i in run_evaluation:
+            seed_everything(args.seed + i)
+            _, best_acc, mia_acc = self.test_with_dp(data, model_type=model_type, verbose=args.verbose, reduced=reduced,
+                                                     mode=mode, MIA=True, noise_std=noise_std)
+            res.append(best_acc)
+            mia_res.append(mia_acc)
+            if verbose:
+                run_evaluation.set_postfix(test_acc=best_acc, MIA_acc=mia_acc)
+
+        res = np.array(res)
+        mia_res = np.array(mia_res)
+
+        # Log and return mean and standard deviation of accuracy
+        args.logger.info(f'Seed:{args.seed}, Test Mean Accuracy: {100 * res.mean():.2f} +/- {100 * res.std():.2f}, '
+                         f'MIA Accuracy with DP: {100 * mia_res.mean():.2f} +/- {100 * mia_res.std():.2f}')
+        return res.mean(), res.std()
+
+    def test_with_dp(self, data, model_type, verbose=True, reduced=True, mode='eval', MIA=False, noise_std=0.1):
+        """
+        Tests a model with differential privacy defense and returns accuracy and loss.
+
+        Parameters
+        ----------
+        data : Dataset
+            The dataset containing the graph data.
+        model_type : str
+            The type of model to test.
+        verbose : bool, optional, default=True
+            Whether to print detailed logs.
+        reduced : bool, optional, default=True
+            Whether to use synthetic data.
+        mode : str, optional, default='eval'
+            The mode for the model (e.g., 'eval' or 'cross').
+        MIA : bool, optional, default=False
+            Whether to perform MIA evaluation.
+        noise_std : float, optional, default=0.1
+            Standard deviation of Gaussian noise to add for differential privacy.
+
+        Returns
+        -------
+        best_acc_val : float
+            Best accuracy on validation set.
+        acc_test : float
+            Accuracy on test set.
+        mia_acc : float, optional
+            MIA accuracy if MIA=True.
+        """
+        args = self.args
+
+        if verbose:
+            print(f'======= testing {model_type} with DP defense')
+
+        # Ensure synthetic labels have the correct number of classes
+        if hasattr(data, 'labels_syn') and data.labels_syn is not None:
+            # Get the actual number of classes from the evaluation data
+            eval_nclass = data.nclass if hasattr(data, 'nclass') else None
+            
+            # If we can't determine the evaluation nclass, try to infer it from the data
+            if eval_nclass is None:
+                if hasattr(data, 'labels_full'):
+                    eval_nclass = len(torch.unique(data.labels_full))
+                elif hasattr(data, 'labels_train'):
+                    eval_nclass = len(torch.unique(data.labels_train))
+                else:
+                    # Fallback: use the synthetic nclass
+                    eval_nclass = data.labels_syn.shape[1] if len(data.labels_syn.shape) > 1 else None
+            
+            if eval_nclass is not None and len(data.labels_syn.shape) > 1 and data.labels_syn.shape[1] != eval_nclass:
+                print(f"Warning: Synthetic labels have {data.labels_syn.shape[1]} classes, but evaluation data has {eval_nclass} classes")
+                print("Adjusting synthetic labels to match evaluation data classes")
+                
+                # If evaluation data has more classes, pad with zeros
+                if eval_nclass > data.labels_syn.shape[1]:
+                    padding = torch.zeros(data.labels_syn.shape[0], eval_nclass - data.labels_syn.shape[1], device=data.labels_syn.device)
+                    data.labels_syn = torch.cat([data.labels_syn, padding], dim=1)
+                # If evaluation data has fewer classes, truncate
+                else:
+                    data.labels_syn = data.labels_syn[:, :eval_nclass]
+        
+        # Use the correct number of classes for model initialization
+        model_nclass = data.nclass if hasattr(data, 'nclass') else None
+        if model_nclass is None:
+            if hasattr(data, 'labels_full'):
+                model_nclass = len(torch.unique(data.labels_full))
+            elif hasattr(data, 'labels_train'):
+                model_nclass = len(torch.unique(data.labels_train))
+            else:
+                # Fallback: use the synthetic nclass
+                model_nclass = data.labels_syn.shape[1] if hasattr(data, 'labels_syn') and data.labels_syn is not None and len(data.labels_syn.shape) > 1 else 40
+        
+        model = eval(model_type)(data.feat_full.shape[1], args.hidden, model_nclass, args, mode=mode).to(self.device)
+        best_acc_val = model.fit_with_val(data, train_iters=args.eval_epochs, normadj=True, verbose=verbose,
+                                          setting=args.setting, reduced=reduced)
+
+        model.eval()
+        labels_test = data.labels_test.long().to(args.device)
+        labels_train = data.labels_train.long().to(args.device)
+
+        if args.attack is not None:
+            data = attack(data, args)
+
+        # Helper function to add noise to logits
+        def add_noise_to_logits(logits, noise_std):
+            """Add Gaussian noise to logits for differential privacy."""
+            noise = torch.randn_like(logits) * noise_std
+            return logits + noise
+
+        if args.setting == 'ind':
+            output = model.predict(data.feat_test, data.adj_test)
+            
+            # Apply DP noise to test accuracy computation
+            output_noisy = add_noise_to_logits(output, noise_std)
+            loss_test = F.nll_loss(output_noisy, labels_test)
+            acc_test = self.metric(output_noisy, labels_test).item()
+            
+            if MIA:
+                output_train = model.predict(data.feat_train, data.adj_train)
+                # Add noise to logits before softmax for DP defense
+                output_train_noisy = add_noise_to_logits(output_train, noise_std)
+                output_test_noisy = add_noise_to_logits(output, noise_std)
+                conf_train = F.softmax(output_train_noisy, dim=1)
+                conf_test = F.softmax(output_test_noisy, dim=1)
+
+            if verbose:
+                print("Test set results (with DP noise):",
+                      f"loss= {loss_test.item():.4f}",
+                      f"accuracy= {acc_test:.4f}")
+        else:
+            output = model.predict(data.feat_full, data.adj_full)
+            
+            # Apply DP noise to test accuracy computation
+            output_test_noisy = add_noise_to_logits(output[data.idx_test], noise_std)
+            loss_test = F.nll_loss(output_test_noisy, labels_test)
+            acc_test = self.metric(output_test_noisy, labels_test).item()
+            
+            if MIA:
+                # Add noise to logits before softmax for DP defense
+                output_train_noisy = add_noise_to_logits(output[data.idx_train], noise_std)
+                output_test_noisy_mia = add_noise_to_logits(output[data.idx_test], noise_std)
+                conf_train = F.softmax(output_train_noisy, dim=1)
+                conf_test = F.softmax(output_test_noisy_mia, dim=1)
+            if verbose:
+                print("Test full set results (with DP noise):",
+                      f"loss= {loss_test.item():.4f}",
+                      f"accuracy= {acc_test:.4f}")
+        if MIA:
+            mia_acc = inference_via_confidence(conf_train.cpu().numpy(), conf_test.cpu().numpy(), labels_train.cpu(),
+                                               labels_test.cpu())
+            # print(f"MIA accuracy with DP: {mia_acc}")
+            return best_acc_val, acc_test, mia_acc
+        return best_acc_val, acc_test
 
     def nas_evaluate(self, data, model_type, verbose=False, reduced=None):
         """

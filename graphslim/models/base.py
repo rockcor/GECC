@@ -110,7 +110,6 @@ class BaseGNN(nn.Module):
             adj = normalize_adj_tensor(adj, sparse=True)
         else:
             adj = normalize_adj_tensor(adj, sparse=is_sparse_tensor(adj))
-
         if self.loss is None:
             if args.method == 'geom' and args.soft_label:
                 self.loss = torch.nn.KLDivLoss(reduction="batchmean", log_target=True)
