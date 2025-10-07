@@ -6,6 +6,7 @@ import resource
 import warnings
 
 warnings.simplefilter(action='ignore', category=FutureWarning)
+warnings.simplefilter("ignore", category=UserWarning)
 
 if os.path.abspath("..") not in sys.path:
     sys.path.append(os.path.abspath(".."))

@@ -231,7 +231,7 @@ def split_dataset(
 
     # Save each split
     for split_idx, split_nodes in enumerate(tqdm(splits, desc="Saving Splits"), 1):
-        split_dir = os.path.join(split_base_dir, f"realworld_split_{split_idx}" if realworld else f"realworld_split_{split_idx}")
+        split_dir = os.path.join(split_base_dir, f"realworld_split_{split_idx}" if realworld else f"split_{split_idx}")
         os.makedirs(split_dir, exist_ok=True)
 
         if args.setting == "trans":
