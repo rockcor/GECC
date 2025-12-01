@@ -2,7 +2,6 @@
 
 ![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-green) [![Awesome](https://awesome.re/badge.svg)](https://awesome.re) ![Stars](https://img.shields.io/github/stars/rockcor/GECC?color=yellow)
 
-
 [KDD 2026] This is the PyTorch implementation of the training-free graph condensation method with evolving capabilities.
 
 <div align=center><img src="https://github.com/rockcor/GECC/blob/main/figs/pipeline.png" width="500" /></div>
@@ -53,9 +52,17 @@ Our code will automatically download all datasets.
 
 The default path of datasets is `../../data`.
 
-# Reproduce
+Once the datasets are downloaded, they randomly be divided into five subsets and each preserving the original class distribution except for _Ogbn-arxiv-real_, which follows the real timestamps of the publication years using `checkpoints/evolve_dataset/ogbn-arxiv/node_year.csv` file. To save the graphs of each timestamp, simply run:
 
-To reproduce the reported results in the paper (Table 2), we have provided needed scripts to re-run the experients in `graphslim/scripts`
+- For real-world splits:
+  `python split.py --dataset <dataset name> --realworld`
+
+- Others:
+  `python split.py --dataset <dataset name>`
+
+# Reproduce Results
+
+To reproduce the reported results in the paper (Table 2), we have provided needed scripts to re-run the experiments in `graphslim/scripts`.
 
 First,
 
