@@ -1,8 +1,35 @@
-# GECC: Scalable Graph Condensation with Evolving Capabilities
+# GECC: Scalable and Structure-free Graph Condensation with Evolving Capabilities
 
-# Abstract
-Graph data has become a pivotal modality due to its unique ability to model relational datasets. However, real-world graph data continues to grow exponentially, resulting in a quadratic increase in the complexity of graph algorithms as graph sizes expand. Besides, although graph condensation (GC) methods have been proposed to address these scalability issues, existing approaches often treat the training set as static, overlooking the evolving nature of real-world graph data. This limitation leads to inefficiencies when condensing growing training sets.
-In this paper, we introduce GECC (Graph Evolving Clustering Condensation), a scalable graph condensation method designed to handle large-scale and evolving graph data. GECC employs a clear and efficient approach by performing class-wise clustering on aggregated features. It inherits clustering centroids as the graph expands, thereby attaining an evolving capability. This methodology is supported by robust theoretical foundations and demonstrates superior empirical performance. Comprehensive experiments show that GECC achieves over 99\% of the performance of state-of-the-art graph condensation methods while delivering an impressive 1000× speedup on large datasets.
+[KDD 2026] This is the PyTorch implementation of the training-free graph condensation method with evolving capabilities.
+
+<div align=center><img src="https://github.com/ChandlerBang/awesome-graph-reduction/blob/main/figs/graph_reduction.png" width="500" /></div>
+
+If you find this repo helpful, please consider to star this repository and cite our research on graph condensation:
+
+```
+@inproceedings{gong2025gcnc,
+  title={GECC: Scalable and Structure-free Graph Condensation with Evolving Capabilities},
+  author={Shengbo Gong and Mohammad Hashemi and Juntong Ni and Carl Yang and Wei Jin},
+  booktitle={Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD '26)},
+  year={2026}
+}
+
+
+@inproceedings{gong2025gcnc,
+  title={{GC}4{NC}: A Benchmark Framework for Graph Condensation on Node Classification with New Insights},
+  author={Shengbo Gong and Juntong Ni and Noveen Sachdeva and Carl Yang and Wei Jin},
+  booktitle={The Thirty-ninth Annual Conference on Neural Information Processing Systems Datasets and Benchmarks Track},
+  year={2025}
+}
+
+@inproceedings{hashemi2024comprehensive,
+  title={A comprehensive survey on graph reduction: sparsification, coarsening, and condensation},
+  author={Hashemi, Mohammad and Gong, Shengbo and Ni, Juntong and Fan, Wenqi and Prakash, B Aditya and Jin, Wei},
+  booktitle={Proceedings of the Thirty-Third International Joint Conference on Artificial Intelligence},
+  pages={8058--8066},
+  year={2024}
+}
+```
 
 # Prepare Environments
 
@@ -21,31 +48,29 @@ Our code will automatically download all datasets.
 The default path of datasets is `../../data`.
 
 # Reproduce
+
+To reproduce the reported results in the paper (Table 2), we have provided needed scripts to re-run the experients in `graphslim/scripts`
+
+First,
+
 `cd graphlim`  
-> Add any auguments to `bash run_<dataset>_evolve.sh` to reproduce evole setting results.
 
+1. ***Evolving*** and ***non-Evolving*** settings:
 
-For small datasets
+> Add any arguments to `bash run_<dataset>_evolve.sh` to reproduce both ***Evolving***  and ***non-Evolving*** setting results. This basically reproduce the results of Table 2 in the paper except the **Whole** column (last column).
+
+As an example, for Cora dataset:
 
 `bash run_cora_evolve.sh && bash run_cora_evolve.sh 1`
 
-`bash run_citeseer_evolve.sh && bash run_citeseer_evolve.sh 1`
+2. Whole GNN training:
 
-`bash run_pubmed_evolve.sh && bash run_pubmed_evolve.sh 1`
-
-For large datasets
-
-`bash run_flickr_evolve.sh && bash run_flickr_evolve.sh 1`
-
-`bash run_ogbn-arxiv_evolve.sh && bash run_ogbn-arxiv_evolve.sh 1`
-
-`bash run_ogbn-products_evolve.sh && bash run_ogbn-products_evolve.sh 1`
-
-`bash run_reddit_evolve.sh && bash run_reddit_evolve.sh 1`
-
-To run the whole GNN training
+To train the GNN using the whole training nodes, run:
 
 `python run_eval.py -D <dataset> -W -G <gpu_id>`
+
+
+
 
 # Acknowledgement
 
