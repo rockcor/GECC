@@ -1,8 +1,11 @@
 # GECC: Scalable and Structure-free Graph Condensation with Evolving Capabilities
 
+![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-green) [![Awesome](https://awesome.re/badge.svg)](https://awesome.re) ![Stars](https://img.shields.io/github/stars/rockcor/GECC?color=yellow)
+
+
 [KDD 2026] This is the PyTorch implementation of the training-free graph condensation method with evolving capabilities.
 
-<div align=center><img src="https://github.com/ChandlerBang/awesome-graph-reduction/blob/main/figs/graph_reduction.png" width="500" /></div>
+<div align=center><img src="https://github.com/rockcor/GECC/blob/main/figs/pipeline.png" width="500" /></div>
 
 If you find this repo helpful, please consider to star this repository and cite our research on graph condensation:
 
@@ -34,15 +37,18 @@ If you find this repo helpful, please consider to star this repository and cite 
 # Prepare Environments
 
 ## CUDA and PyTorch
+
 Check [torch previous versions](https://pytorch.org/get-started/previous-versions/).
-We test this repo  in  `torch 1.12.1`  with `CUDA 11.6` and `torch 2.4.0` with `CUDA 12.1`.
+We test this repo in `torch 1.12.1` with `CUDA 11.6` and `torch 2.4.0` with `CUDA 12.1`.
 
 ## Install from requirements
+
 `pip install -r requirements.txt`
+
 # Download Datasets
 
 For cora, citeseer, flickr and reddit (reddit2 in pyg), the pyg code will directly download them.
-For arxiv, we use the datasets provided by [GraphSAINT](https://github.com/GraphSAINT/GraphSAINT). 
+For arxiv, we use the datasets provided by [GraphSAINT](https://github.com/GraphSAINT/GraphSAINT).
 Our code will automatically download all datasets.
 
 The default path of datasets is `../../data`.
@@ -53,11 +59,11 @@ To reproduce the reported results in the paper (Table 2), we have provided neede
 
 First,
 
-`cd graphlim`  
+`cd graphlim`
 
-1. ***Evolving*** and ***non-Evolving*** settings:
+1. **_Evolving_** and **_non-Evolving_** settings:
 
-> Add any arguments to `bash run_<dataset>_evolve.sh` to reproduce both ***Evolving***  and ***non-Evolving*** setting results. This basically reproduce the results of Table 2 in the paper except the **Whole** column (last column).
+> Add any arguments to `bash run_<dataset>_evolve.sh` to reproduce both **_Evolving_** and **_non-Evolving_** setting results. This basically reproduce the results of Table 2 in the paper except the **Whole** column (last column).
 
 As an example, for Cora dataset:
 
@@ -68,9 +74,6 @@ As an example, for Cora dataset:
 To train the GNN using the whole training nodes, run:
 
 `python run_eval.py -D <dataset> -W -G <gpu_id>`
-
-
-
 
 # Acknowledgement
 
